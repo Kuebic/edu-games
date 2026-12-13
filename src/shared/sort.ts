@@ -116,7 +116,12 @@ export function replay(target: Element, className: string): void {
 export interface Card {
   art: Node;
   text: string;
+  /** A tap on the picture: its word or sound again, for a grown-up and child to say together. It gets a speaker mark. */
+  tapped?(): void;
 }
+
+/** How long the cheer's Next waits before it takes a press, so the card is seen before an eager finger moves on. */
+export const NEXT_MS = 900;
 
 export interface StageSpec {
   /** Classes of the Game's own on the stage, for its CSS ("look-box", "way-find"). */
@@ -124,6 +129,8 @@ export interface StageSpec {
   back(): void;
   /** Header buttons at the right: the gear. */
   tools: HTMLElement[];
+  /** Something small between Back and the tools, for a grown-up's eye: Missing Letters' Rung. */
+  middle?: HTMLElement;
   /** What falls at the end: colours for paper, or glyphs. */
   confetti: { colours?: readonly string[]; glyphs?: readonly string[] };
   /** What bursts where a Thing lands. */
@@ -153,7 +160,7 @@ export function playStage(root: HTMLElement, spec: StageSpec): PlayStage {
   back.innerHTML = BACK;
   back.addEventListener('click', () => spec.back());
   const header = el('header', 'site-sort-top');
-  header.append(back, el('div', ''), ...spec.tools);
+  header.append(back, spec.middle ?? el('div', ''), ...spec.tools);
   const stage = el('main', `site-sort-stage ${spec.className ?? ''}`.trim());
   const fx = el('div', 'site-sort-fx');
   const screen = el('div', 'site-screen site-sort-screen');
@@ -217,8 +224,15 @@ export function playStage(root: HTMLElement, spec: StageSpec): PlayStage {
         c.style.setProperty('--spin', `${Math.random() * 720 - 360}deg`);
         confetti.append(c);
       }
-      const art = el('span', 'site-sort-card-art');
+      const art = el(card.tapped ? 'button' : 'span', 'site-sort-card-art', card.tapped ? 'Hear it again' : undefined);
       art.append(card.art);
+      if (card.tapped) {
+        art.classList.add('site-sort-card-hear');
+        art.addEventListener('click', () => {
+          replay(art, 'site-sort-wiggle');
+          card.tapped!();
+        });
+      }
       const text = el('p', 'site-grownup site-sort-look-for');
       text.textContent = `🔍 ${card.text}`;
       const box = el('div', 'site-sort-card');
@@ -230,6 +244,13 @@ export function playStage(root: HTMLElement, spec: StageSpec): PlayStage {
       screen.append(layer);
       cheer();
       buzz(80);
+      // Next comes a moment after the card, so a grown-up can read it before the child presses on.
+      nextBtn.disabled = true;
+      nextBtn.classList.add('site-sort-wait');
+      setTimeout(() => {
+        nextBtn.disabled = false;
+        nextBtn.classList.remove('site-sort-wait');
+      }, NEXT_MS);
       nextBtn.addEventListener('click', () => {
         layer.remove();
         next();
@@ -360,6 +381,8 @@ export interface SortGame<T, K> {
   land(bin: BinView, thing: T): void;
   /** Before the first Thing of a Round hops out, e.g. each Bin saying its name. */
   opening?(bins: readonly BinView[], keys: readonly K[]): Promise<void>;
+  /** A Thing just out on the Spot: its Word, in a Game whose pictures need one to be sorted by (Sound Out). */
+  served?(thing: T): void;
   /** A Thing lifted. */
   lifted?(thing: T): void;
   /**
@@ -377,6 +400,11 @@ export interface SortGame<T, K> {
   tapped(thing: T, el: HTMLElement): void | Promise<void>;
   /** The nudge after 7 seconds still; `n` counts them, from 1. */
   nudged(thing: T, n: number): void;
+  /**
+   * The nudge from which the Thing's own Bin glows: the first, if left out. Sound Out waits for the third,
+   * as the asking and filling screens do, so a grown-up has time to say the word and ask before the answer shows.
+   */
+  glowFrom?: number;
   /** Stops any Word playing, for a new grab or a Bin. */
   hush(): void;
   /** The Pile is empty: the Bins' own motion and sound, before the card. */
@@ -453,6 +481,7 @@ export function sortRounds<T, K>(s: PlayStage, game: SortGame<T, K>): () => void
     current = { thing, el: view, misses: 0 };
     busy = false;
     armIdle();
+    game.served?.(thing);
   }
 
   /**
@@ -524,7 +553,7 @@ export function sortRounds<T, K>(s: PlayStage, game: SortGame<T, K>): () => void
       if (nudges < MAX_NUDGES) {
         nudges++;
         replay(current.el, 'site-sort-nudge');
-        glow(ownBin(current.thing));
+        if (nudges >= (game.glowFrom ?? 1)) glow(ownBin(current.thing));
         game.nudged(current.thing, nudges);
       }
       armIdle();
@@ -608,6 +637,11 @@ export interface AskGame<K> {
    * second nudge. The only Word an asking screen says is the one asked for (Piggy Bank's ADR 0004).
    */
   ask(kind: K): void;
+  /**
+   * Before a Round's first Ask, with the Things on the table: e.g. each one saying what it is, where a child
+   * can't tell by looking (Sound Out's letter pairs). Fingers do nothing until it's done.
+   */
+  opening?(things: ReadonlyMap<K, HTMLElement>): Promise<void>;
   /** The Ask answered: e.g. a bubble goes down. */
   answered?(): void;
   lifted?(kind: K): void;
@@ -684,6 +718,8 @@ export function askRounds<K>(s: PlayStage, game: AskGame<K>): () => void {
       s.stage.append(t);
     }
     await wait(450);
+    if (!alive) return;
+    if (game.opening) await game.opening(things);
     if (alive) void nextAsk();
   }
 

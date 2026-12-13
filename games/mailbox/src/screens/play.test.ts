@@ -37,20 +37,15 @@ describe('Sort', () => {
   const bag = (a: App) => a.root.querySelectorAll('.site-sort-pile .card').length;
   const other = (letter: string) => (letter === 'o' ? 's' : 'o');
 
-  it('puts out a Mailbox for O and S, wearing their capitals, and a lowercase letter on the Spot', async () => {
+  it('puts out Mailboxes with capitals, no Hint on Same-shape letters, and raises the flag when posted', async () => {
     const a = app();
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(500);
     expect([...a.root.querySelectorAll('.mailbox')].map((m) => m.getAttribute('aria-label')).sort()).toEqual(['O', 'S']);
     expect(box(a, 'o').querySelector('.cap')!.textContent).toBe('O');
-    expect(['o', 's']).toContain(onSpot(a));
+    expect(a.root.querySelector('.hint')).toBeNull();
     expect(bag(a)).toBe(7);
-  });
 
-  it('posts a letter into its own Mailbox, which puts its flag up, then serves the next', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
     const letter = onSpot(a);
     press(box(a, letter));
     await vi.advanceTimersByTimeAsync(700);
@@ -86,16 +81,11 @@ describe('Sort', () => {
     await vi.advanceTimersByTimeAsync(1500);
     expect(cheer(a)?.textContent).toMatch(/in a book together!/);
     expect(a.progress.game.learnt).toEqual({ a: 1, m: 1 });
+    // Next waits a moment behind the card (NEXT_MS).
+    await vi.advanceTimersByTimeAsync(1000);
     press(cheer(a)!.querySelector('.site-next')!);
     await vi.advanceTimersByTimeAsync(500);
     expect(Number(box(a, 'a').querySelector('.hint')!.getAttribute('opacity'))).toBeLessThan(0.45);
-  });
-
-  it('shows no Hint on a Same-shape letter', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
-    expect(a.root.querySelector('.hint')).toBeNull();
   });
 });
 
@@ -105,24 +95,14 @@ describe('Find', () => {
   const card = (a: App, letter: string) => a.root.querySelector<HTMLElement>(`.site-sort-stage > .card[data-letter="${letter}"]`)!;
   const find = (picks: Partial<Save> = {}) => app({ way: 'find', ...picks });
 
-  it('lays one of each letter on the table, and the Mailbox wears the capital it wants', async () => {
+  it('lays out the letters, wears the wanted capital on the Mailbox, and raises its flag when picked', async () => {
     const a = find();
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(500);
     expect([...a.root.querySelectorAll('.site-sort-stage > .card')].map((c) => (c as HTMLElement).dataset.letter).sort()).toEqual(['o', 's']);
-    expect(['o', 's']).toContain(wanted(a));
-    expect(asker(a).querySelector('.cap')!.textContent).toBe(wanted(a).toUpperCase());
-  });
-
-  it('takes the letter asked for, and asks for the same after a Miss', async () => {
-    const a = find();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
     const right = wanted(a);
-    press(card(a, right === 'o' ? 's' : 'o'));
-    await vi.advanceTimersByTimeAsync(500);
-    expect(wanted(a)).toBe(right);
-    expect(asker(a).classList.contains('has-mail')).toBe(false);
+    expect(['o', 's']).toContain(right);
+    expect(asker(a).querySelector('.cap')!.textContent).toBe(right.toUpperCase());
     press(card(a, right));
     await vi.advanceTimersByTimeAsync(1700);
     expect(asker(a).classList.contains('has-mail')).toBe(true);

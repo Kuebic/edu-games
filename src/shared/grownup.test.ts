@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { choiceRow, grownUpCorner, switchRow, textRow, type CornerSpec } from './grownup';
 import { openProgress, type Progress } from './progress';
+import { buildId, offlineStatus, setOfflineStatus } from './status';
 import { gameStorage, memoryStorage } from './storage';
 
 let root: HTMLElement;
@@ -27,6 +28,57 @@ const named = (label: string) => switches().find((s) => s.textContent === label)
 const byText = (text: string) => [...root.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === text)!;
 
 describe('the Grown-up Corner', () => {
+  it('shows this build and follows offline setup only while the Corner is open', () => {
+    const initial = offlineStatus.value;
+    try {
+      setOfflineStatus('preparing');
+      const c = corner(testProgress());
+      c.open();
+      const label = root.querySelector('[role="status"]')!;
+      expect(label.textContent).toMatch(/Preparing/);
+      expect(root.querySelector('.site-build')!.textContent).toBe(`Build ${buildId}`);
+      setOfflineStatus('ready');
+      expect(label.textContent).toBe('Ready offline');
+      byText('Done').click();
+      setOfflineStatus('error');
+      expect(label.textContent).toBe('Ready offline');
+      c.open();
+      expect(root.querySelector('[role="status"]')!.textContent).toMatch(/failed/);
+      byText('Done').click();
+    } finally {
+      setOfflineStatus(initial);
+    }
+  });
+
+  it('warns on a failed write and saves the current session once there is room', () => {
+    const backing = memoryStorage();
+    const spec = { key: 'v1', sizes: [1] };
+    const storage = gameStorage('g', backing);
+    const progress = openProgress(storage, spec, quiet);
+    progress.finish(0, 0);
+    const c = corner(progress);
+    c.open();
+    const warning = root.querySelector<HTMLElement>('[role="alert"]')!;
+    expect(warning.hidden).toBe(true);
+    const writes = vi.spyOn(backing, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    named('Sound').click();
+    expect(warning.hidden).toBe(false);
+    expect(warning.textContent).toMatch(/weren’t saved/);
+    const erase = byText('Reset progress');
+    erase.click();
+    erase.click();
+    expect(erase.textContent).toMatch(/session only/);
+    expect(openProgress(storage, spec, quiet).mark(0, 0).done).toBe(true);
+    writes.mockRestore();
+    byText('Try saving again').click();
+    expect(warning.hidden).toBe(true);
+    expect(erase.textContent).toBe('Progress erased');
+    const again = openProgress(storage, spec, quiet);
+    expect(again.mark(0, 0).done).toBe(false);
+    expect(again.settings.sound).toBe(false);
+    byText('Done').click();
+  });
+
   it('opens as a dialog with the site’s switches, focused, and closes from its X, Done and Escape', () => {
     const closed = vi.fn();
     const c = corner(testProgress(), { closed });

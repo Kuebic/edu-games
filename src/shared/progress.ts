@@ -61,6 +61,8 @@ export interface ProgressSpec<G> {
 }
 
 export interface Progress<G> {
+  /** Last storage problem, cleared by a successful save. Never part of the save itself. */
+  readonly saveStatus: GameStorage['saveStatus'];
   /** The site switches. Change one with set(), which saves and applies it. */
   readonly settings: Readonly<Settings>;
   /** The Game's own. Change it, then save(). */
@@ -164,6 +166,7 @@ export function openProgress<G = Record<string, never>>(storage: GameStorage, sp
   apply();
 
   return {
+    saveStatus: storage.saveStatus,
     settings: saved.settings,
     game: saved.game,
     mark,

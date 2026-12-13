@@ -9,3 +9,5 @@ Piggy Bank's Find kept its own loop when sorting moved to `src/shared/sort.ts` (
 `binsFrom` also takes an `apart` rule now: items it says look alike share a Round only when the Scope leaves no other way. Mailbox keeps b from d with it.
 
 `catalog.test.ts` fails a Game that defines its own table `SEATS`, as it does its own `binAt` or `fingers`.
+
+Amended 2026-12-09: a Game may give `opening`, called with the Things on the table before a Round's first Ask. Sound Out's letter pairs say themselves there the first time they come up, since a child can't yet tell them by looking (its ADR 0004). Games whose Things can be told by eye leave it out, and the only word said stays the one asked for.

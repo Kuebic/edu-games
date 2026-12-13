@@ -32,6 +32,7 @@ describe('a Race with a slow Voice', () => {
 
   it('takes the first tap on a glowing Spinner or Hopper, cutting off the ask', async () => {
     const a = app();
+    using _random = vi.spyOn(Math, 'random').mockReturnValue(0.25); // A one-hop spin.
     leave = playScreen(a, 0, 0);
     // The start line.
     await vi.advanceTimersByTimeAsync(2300);
@@ -41,7 +42,7 @@ describe('a Race with a slow Voice', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(a.root.querySelector<HTMLElement>('.arrow')!.style.rotate).not.toBe('');
 
-    // The spin lands, and the Hopper glows while "One hop!" or "Two hops!" is still being said.
+    // The spin lands, and the Hopper glows while "One hop!" is still being said.
     await vi.advanceTimersByTimeAsync(1450);
     const hopper = a.root.querySelector<HTMLElement>('.big-animal.glow');
     expect(hopper).not.toBeNull();
@@ -61,6 +62,8 @@ describe('a Race with Two players', () => {
 
   it('waits for a tap on the Friend’s turn too, with the Friend on the big button', async () => {
     const a = app();
+    // Always spin two: exercise tapping for a second hop before the Friend's turn.
+    using _random = vi.spyOn(Math, 'random').mockReturnValue(0.75);
     setPlayers(a.progress, 2);
     leave = playScreen(a, 0, 0);
     const glowing = () => a.root.querySelector<HTMLElement>('.glow');

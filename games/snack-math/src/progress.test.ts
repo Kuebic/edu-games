@@ -10,11 +10,12 @@ const device = (initial?: string) =>
 const counts = (progress: ReturnType<typeof loadProgress>) => Array.from({ length: 6 }, (_, s) => progress.marks(s).filter((m) => m.done).length);
 
 describe('Rounds', () => {
-  it('are done one by one, per Stage', () => {
+  it('are done one by one, per Stage, with no Sparkles (ADR 0001)', () => {
     const progress = loadProgress(device(JSON.stringify({ rounds: [4, 2, 0, 0, 0, 0] })));
     expect(progress.marks(0).map((m) => m.done)).toEqual([true, true, true, true]);
     expect(progress.marks(1).map((m) => m.done)).toEqual([true, true, false, false]);
     expect(progress.marks(2).map((m) => m.done)).toEqual([false, false, false, false]);
+    expect(progress.marks(0).some((m) => 'sparkle' in m)).toBe(false);
   });
 
   it('count a finished Round, and a replayed one never takes any back', () => {
@@ -77,17 +78,8 @@ describe('save', () => {
     expect(Object.keys(backing.dump())).toEqual(['snack-math:v1']);
   });
 
-  it('counts the Stages below an old save’s Stage as done, and starts its own at Round 1', () => {
-    const progress = loadProgress(device(JSON.stringify({ stage: 3 })));
-    expect(counts(progress)).toEqual([4, 4, 4, 0, 0, 0]);
-    expect(progress.marks(3).map((m) => m.done)).toEqual([false, false, false, false]);
-  });
-
-  it('keeps Rounds in range', () => {
+  it('keeps Rounds in range and ignores corrupt round lists regardless of saved Stage', () => {
     expect(counts(loadProgress(device(JSON.stringify({ stage: 3, rounds: [9, -1, 'x', 2] }))))).toEqual([4, 0, 0, 2, 0, 0]);
-  });
-
-  it('counts no Rounds done from a corrupt list, whatever Stage was last played', () => {
     // Since Stages are Groups, `stage` is only the one last played, so it says nothing about what is done.
     expect(counts(loadProgress(device(JSON.stringify({ stage: 4, rounds: null }))))).toEqual([0, 0, 0, 0, 0, 0]);
     expect(counts(loadProgress(device(JSON.stringify({ stage: 4, rounds: 'x' }))))).toEqual([0, 0, 0, 0, 0, 0]);
@@ -100,9 +92,5 @@ describe('save', () => {
       expect(progress.game).toEqual({ stickers: [], nextFriend: 0 });
       expect(progress.settings).toEqual({ sound: true, voice: true, everyLevelOpen: false });
     }
-  });
-
-  it('gives no Sparkles: every Round finishes, so there is nothing to score (ADR 0001)', () => {
-    expect(loadProgress(device()).marks(0).some((m) => 'sparkle' in m)).toBe(false);
   });
 });

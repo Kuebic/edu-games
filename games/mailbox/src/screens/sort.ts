@@ -8,7 +8,7 @@
 import { replay, sortRounds as sortScreenRounds, type BinView } from '@shared/sort';
 import type { App } from '../app';
 import { afterRound, hintOf, sortRounds, type Letter } from '../letters';
-import { bump, delivered as deliveredTune, hushNames, pickUp, post, say } from '../sounds';
+import { bump, delivered as deliveredTune, hushNames, pickUp, post, prepareNames, say } from '../sounds';
 import { card, delivered, letterCard, mailbox, makeStage, type Mailbox } from './stage';
 
 export function sortScreen(app: App): () => void {
@@ -24,6 +24,7 @@ export function sortScreen(app: App): () => void {
       missed = new Set();
       boxes.clear();
       const { boxes: letters, bag } = nextRound();
+      prepareNames(letters);
       return { bins: letters, pile: bag };
     },
     binOf: (letter) => letter,

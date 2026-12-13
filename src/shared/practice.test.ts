@@ -121,6 +121,21 @@ describe('Practice', () => {
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Stars');
   });
 
+  it('shows a Topic’s Rungs, the one it’s on lit, and starts on another in one tap', () => {
+    let at = 1;
+    const rungs = { chips: ['1', '2', '3'], labels: ['1 gap', '2 gaps', '3 gaps'], at: () => at, choose: (i: number) => (at = i) };
+    const { game } = testGame({ topics: [topics[0]!, { ...topics[1]!, rungs }] });
+    showPractice(root, game);
+    expect(labels('.site-rung')).toEqual(['1 gap', '2 gaps', '3 gaps']);
+    expect(on('.site-rung')).toEqual(['2 gaps']);
+    byLabel('3 gaps').click();
+    expect(at).toBe(2);
+    expect(on('.site-rung')).toEqual(['3 gaps']);
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('3 gaps');
+    byLabel('Numbers').click();
+    expect(root.querySelector('.site-rungs')).toBeNull();
+  });
+
   it('turns one item on or off, keeping the Scope in order', () => {
     const { game, state } = testGame();
     showPractice(root, game);

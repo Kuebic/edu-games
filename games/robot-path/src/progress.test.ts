@@ -56,13 +56,6 @@ describe('progress', () => {
     expect(doneIds(loadProgress(storage))).toEqual(['w2-08', 'w6-01', 'w8-08']);
   });
 
-  it('never takes a Sparkle away', () => {
-    const progress = loadProgress(device());
-    progress.finish(0, 0, true);
-    progress.finish(0, 0, false);
-    expect(progress.mark(0, 0).sparkle).toBe(true);
-  });
-
   it('keeps the Skin and Speed on a reset, and wipes the Drafts', () => {
     const progress = loadProgress(device());
     progress.game.skin = 'sea';

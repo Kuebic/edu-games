@@ -81,17 +81,20 @@ describe('the Shared look', () => {
     }
   });
 
-  describe.each(pages)('$name', ({ files }) => {
-    it('leaves the page basics to base.css', () => {
+  it('leaves the page basics to base.css on every page', () => {
+    const issues: string[] = [];
+    for (const { files } of pages) {
       for (const f of files.filter((f) => f.endsWith('.css'))) {
         const css = read(f);
-        expect(css, f).not.toMatch(/-webkit-tap-highlight-color|-webkit-touch-callout/);
-        expect(css, `${f}: a button reset`).not.toMatch(/^button\s*\{[^}]*\b(font|border|background|cursor)\s*:/m);
+        if (/-webkit-tap-highlight-color|-webkit-touch-callout/.test(css)) issues.push(`${f}: sets tap-highlight or touch-callout`);
+        if (/^button\s*\{[^}]*\b(font|border|background|cursor)\s*:/m.test(css)) issues.push(`${f}: a button reset`);
       }
-    });
+    }
+    expect(issues).toEqual([]);
   });
 
-  describe.each(GAMES.map((g) => g.slug))('%s', (slug) => {
-    it('has the Shared look', () => expect(drift(slug)).toEqual([]));
+  it('keeps every Game on the Shared look', () => {
+    const issues = GAMES.flatMap((g) => drift(g.slug).map((d) => `${g.slug}: ${d}`));
+    expect(issues).toEqual([]);
   });
 });

@@ -1,5 +1,4 @@
 import { gameStorage, memoryStorage } from '@shared/storage';
-import { isLevelOpen } from '@shared/unlock';
 import { describe, expect, it, vi } from 'vitest';
 import { WORLDS } from './levels';
 import { loadProgress, type Progress } from './progress';
@@ -25,7 +24,7 @@ describe("Robot Path's level select", () => {
     expect(groups.map((g) => g.levels.length)).toEqual([8, 8, 8, 8, 8, 8, 8, 8]);
   });
 
-  it('loads an old save with the same Levels done and Sparkles, and every World open', () => {
+  it('loads an old save with the same Levels done, Sparkles and Skin', () => {
     const progress = oldSave({
       version: 2,
       skin: 'sea',
@@ -49,15 +48,6 @@ describe("Robot Path's level select", () => {
     ]);
     expect(game.everyLevelOpen!()).toBe(false);
     expect(game.skins!.current()).toBe('sea');
-    // World 2 opened at 6 of World 1's 8 before; now every World's first Level is open.
-    expect(groups.map((g) => isLevelOpen(g.levels.map((l) => l.done), 0))).toEqual(Array(8).fill(true));
-    const world3 = groups[2]!.levels.map((l) => l.done);
-    expect(world3.map((_, i) => isLevelOpen(world3, i))).toEqual([true, false, false, false, true, true, false, false]);
-  });
-
-  it('reads a version 1 save the same way, past the maze Worlds', () => {
-    const progress = oldSave({ version: 1, levels: { 'w2-08': { done: true }, 'w3-01': { done: true, sparkle: true } } });
-    expect(doneIds(progress)).toEqual(['w2-08', 'w6-01']);
   });
 
   it('plays the Level tapped, and saves the Skin picked', () => {

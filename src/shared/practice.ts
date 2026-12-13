@@ -1,6 +1,7 @@
 // Practice (ADR 0014): the first screen of a Game with no Levels, where the same Finds go round for as long
 // as a child likes. A grown-up picks, in one tap each, the Topic, the Way and the Scope (which numbers or
-// letters come up), then Play. A Topic may have Skins too (ADR 0015), for the child to pick. The Game saves
+// letters come up), then Play. A Topic may have Skins too (ADR 0015), for the child to pick, and Rungs, for
+// how hard it plays. The Game saves
 // the picks; this draws them the same way in every Game.
 
 import { houseButton } from './house-button';
@@ -22,6 +23,22 @@ export interface PracticeRange {
   items: readonly string[];
 }
 
+/**
+ * Rungs: how hard a Topic plays, easiest first, as a row of chips with the one it's on lit. A grown-up taps
+ * one to start there; the Game may climb or come down by itself as the child plays, and saves where it is.
+ */
+export interface PracticeRungs {
+  /** What each chip shows, easiest first: a few characters. */
+  chips: readonly string[];
+  /** A word over the row saying what the chips count ("Missing"), for a grown-up. Left out, there's none. */
+  title?: string;
+  /** For screen readers, one for each chip ("3 gaps"). */
+  labels: readonly string[];
+  /** The Rung it's on, counting from 0. */
+  at(): number;
+  choose(rung: number): void;
+}
+
 /** One Topic (Find It's Numbers or Letters): its own items, Ranges, Ways, Scope and Way. */
 export interface PracticeTopic {
   /** For screen readers ("Letters"). */
@@ -34,6 +51,8 @@ export interface PracticeTopic {
   items: readonly string[];
   ranges: readonly PracticeRange[];
   ways: readonly PracticeWay[];
+  /** Rungs under its Ways (Missing Letters' six, from one Gap to an empty row). Leave out in a Topic without. */
+  rungs?: PracticeRungs;
   /** Skin chips under its Ways (Find It's beans, ladybugs or stars). Leave out in a Topic without Skins. */
   skins?: SkinPicker;
   /** How many items the Scope needs before Play will go: 1 if left out. Tidy Up sorts into two Bins at least. */
@@ -166,6 +185,29 @@ export function showPractice(root: HTMLElement, game: PracticeGame): PracticeVie
       ways.append(chip);
     }
     picks.append(ways);
+
+    if (topic.rungs) {
+      const { rungs } = topic;
+      if (rungs.title) {
+        const title = document.createElement('p');
+        title.className = 'site-grownup site-rungs-title';
+        title.textContent = rungs.title;
+        picks.append(title);
+      }
+      const rungRow = row('site-rungs', 'How hard', 'radiogroup');
+      rungs.chips.forEach((text, i) => {
+        const chip = button('site-rung', rungs.labels[i] ?? text, () => {
+          rungs.choose(i);
+          render(`rung:${i}`);
+        });
+        chip.dataset.key = `rung:${i}`;
+        chip.textContent = text;
+        chip.setAttribute('role', 'radio');
+        chip.setAttribute('aria-checked', String(rungs.at() === i));
+        rungRow.append(chip);
+      });
+      picks.append(rungRow);
+    }
 
     if (topic.skins) picks.append(skinChips(topic.skins, (id) => render(`skin:${id}`)));
 

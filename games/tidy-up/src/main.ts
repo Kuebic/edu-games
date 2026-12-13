@@ -1,6 +1,6 @@
 import { startGame } from '@shared/shell';
 import { grownUpCorner, switchRow } from '@shared/grownup';
-import type { PracticeView } from '@shared/practice';
+import { gameScreens } from '@shared/screens';
 import './style.css';
 import type { App } from './app';
 import { loadProgress } from './progress';
@@ -10,16 +10,7 @@ import { showStart } from './screens/practice';
 // No Voice: every word is a recorded clip, and the shell unlocks the Sound.
 const { root, storage } = startGame('tidy-up');
 const progress = loadProgress(storage);
-let cleanup: (() => void) | void;
-/** Practice while it's up, so the Grown-up Corner can redraw it. */
-let start: PracticeView | undefined;
-
-function show(screen: () => (() => void) | void): void {
-  cleanup?.();
-  start = undefined;
-  root.replaceChildren();
-  cleanup = screen();
-}
+const { show, redraw } = gameScreens(root);
 
 const corner = grownUpCorner(root, progress, {
   levels: false,
@@ -45,17 +36,13 @@ const corner = grownUpCorner(root, progress, {
     'Each crate says its name as a Round starts; after that a right crate is only a sound. Tap a thing to hear its name. After a wrong crate your child hears its name, then its group. ' +
     'Join the words as parents do: "a dog is an animal", "all of these are animals", "a penguin is a bird". For the last Steps, say the one thing that decides: birds have feathers, fish have fins, mammals have fur. ' +
     'Patterns puts stripes, dots and checks on the colors too, for a child who is color blind. Your picks are kept for next time.',
-  closed: () => start?.redraw(),
+  closed: redraw,
 });
 
 const app: App = {
   root,
   progress,
-  start: () =>
-    show(() => {
-      start = showStart(app);
-      return start.leave;
-    }),
+  start: () => show(() => showStart(app)),
   play: () => show(() => playScreen(app)),
   corner,
 };

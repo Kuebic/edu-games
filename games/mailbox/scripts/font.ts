@@ -1,4 +1,4 @@
-// Builds the Letter font: src/assets/font/mailbox-letters.woff2, the 52 letters A to Z and a to z of SIL's
+// Builds the letter font every Game shares (site ADR 0019): src/shared/assets/letters/font/mailbox-letters.woff2, the 52 letters A to Z and a to z of SIL's
 // Andika Bold, a font made for beginning readers: single-story a and g, and a capital I, l and 1 that don't
 // look alike (ADR 0002). The l is Andika's tailed one (its cv39), put in the plain l's place, so no browser
 // has to turn a feature on. Cut down to the letters it's a Modified Version under the Open Font License, so
@@ -18,7 +18,7 @@ const FAMILY = 'Mailbox Letters';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const raw = here('./raw/Andika-Bold.ttf');
-const out = here('../src/assets/font/mailbox-letters.woff2');
+const out = here('../../../src/shared/assets/letters/font/mailbox-letters.woff2');
 const licence = here('../docs/andika-ofl.txt');
 
 async function fetchTo(url: string, file: string): Promise<void> {
@@ -57,11 +57,11 @@ font.save(dst)
 `;
 
 mkdirSync(here('./raw/'), { recursive: true });
-mkdirSync(here('../src/assets/font/'), { recursive: true });
+mkdirSync(here('../../../src/shared/assets/letters/font/'), { recursive: true });
 if (!existsSync(raw)) await fetchTo(SOURCE, raw);
 await fetchTo(LICENCE, licence);
 
 const run = spawnSync('python3', ['-c', PYTHON, raw, out, FAMILY], { encoding: 'utf8' });
 if (run.error) throw new Error(`python3 didn't run: ${run.error.message}`);
 if (run.status !== 0) throw new Error(`the font didn't build (are fonttools and brotli installed?):\n${run.stderr}`);
-console.log(`${join('src/assets/font', 'mailbox-letters.woff2')}  ${statSync(out).size} bytes`);
+console.log(`${join('src/shared/assets/letters/font', 'mailbox-letters.woff2')}  ${statSync(out).size} bytes`);

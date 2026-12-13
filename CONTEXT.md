@@ -90,7 +90,7 @@ The two screens a Game with Levels opens on, drawn the same in every Game: the G
 _Avoid_: level picker, map, menu
 
 **Practice**:
-The one screen a Game with no Levels opens on (`@shared/practice`), for learning that needs going over and over rather than a path: a grown-up picks the Topic, the Way and the Scope in one tap each, then Play, and it goes on until Back. A Topic may have Skin chips too. The Game saves the picks. Find It, Go Together, Mailbox, Piggy Bank, Tidy Up and Which Way? are Practice Games.
+The one screen a Game with no Levels opens on (`@shared/practice`), for learning that needs going over and over rather than a path: a grown-up picks the Topic, the Way and the Scope in one tap each, then Play, and it goes on until Back. A Topic may have Skin chips too. The Game saves the picks. Find It, Go Together, Mailbox, Missing Letters, Piggy Bank, Sound Out, Tidy Up and Which Way? are Practice Games.
 _Avoid_: mode, free play, endless
 
 **Topic**:
@@ -104,6 +104,10 @@ _Avoid_: set, selection, filter
 **Range**:
 A run of a Topic's items a grown-up turns on or off in one tap on Practice, such as A–E or 0–10, and All.
 _Avoid_: preset, group (a Group has Levels)
+
+**Rung**:
+How hard a Topic plays, one of a short row of chips on Practice, easiest first, with the one it's on lit. A grown-up taps one to start there; a Game may move it by itself as the child plays. Missing Letters' six Rungs are how many letters are missing; Sound Out's three are one sound missing, all of a short word, and all of any word.
+_Avoid_: level (a Level is done once), difficulty, stage
 
 **Group list**:
 A Game's first screen: the House button, Skin chips if it has Skins, and a card per Group that has Levels, with its badge, done dots and Sparkles if it has them.
@@ -120,12 +124,20 @@ A picture set a child picks from the chips on the Group list, or on a Topic of P
 _Avoid_: theme
 
 **Sorting screen**:
-A Game's play screen where a child sorts (`@shared/sort`): a **Pile** of Things at the top, the **Spot** where the next one waits, and two or three **Bins** along the bottom. She drags a Thing into a Bin, or taps the Bin, which also says the Bin's Word. A **Miss** glides back and lights the right Bin; after two, the Thing goes in by itself. Tidy Up, and Mailbox's and Piggy Bank's Sort, play on it.
+A Game's play screen where a child sorts (`@shared/sort`): a **Pile** of Things at the top, the **Spot** where the next one waits, and two or three **Bins** along the bottom. She drags a Thing into a Bin, or taps the Bin, which also says the Bin's Word. A **Miss** glides back and lights the right Bin; after two, the Thing goes in by itself. Tidy Up, and Mailbox's, Piggy Bank's and Sound Out's Sort, play on it.
 _Avoid_: drag game, drop zone
 
 **Asking screen**:
-The sorting screen turned round (`@shared/sort`, `askRounds`): one **Asker** at the bottom wants one of the two or three Things on the table, and the child drags it in or taps it. A Miss glides back and the Asker asks again; after two, the right one lights up and goes in by itself. The only word said is the one asked for. Mailbox's and Piggy Bank's Find play on it.
+The sorting screen turned round (`@shared/sort`, `askRounds`): one **Asker** at the bottom wants one of the two or three Things on the table, and the child drags it in or taps it. A Miss glides back and the Asker asks again; after two, the right one lights up and goes in by itself. The only word said is the one asked for. Mailbox's, Piggy Bank's and Sound Out's Find play on it.
 _Avoid_: quiz, question screen
+
+**Filling screen**:
+A Game's play screen where a child fills (`@shared/fill`): rows of **Slots** at the top, some of them **Gaps**, and a **Tray** of **Tiles** under them. The next Gap, reading left to right, glows, and she taps its Tile or drags it up. A Tile dragged right onto another Gap goes in there if it belongs. A wrong Tile shakes and stays; after two, the right one lights, says its name and goes in by itself. A tapped Tile says its name, and so does a tapped Slot that shows something. Missing Letters and Sound Out's Build play on it.
+_Avoid_: puzzle, blanks, keyboard (only the Keys Way is one)
+
+**Letters**:
+The 26 letters every Game draws and names the same way (`@shared/letters`): one font, with a single-story a and g, on a baseline, and one recorded Name each. Mailbox, Missing Letters and Sound Out use them.
+_Avoid_: font (in site talk), glyphs
 
 **Pictures**:
 The everyday things every Game can show, as emoji with recorded names, in groups (animals, vehicles, food, clothes, toys, plants, birds, fish, fruit, vegetables, mammals) and in colors, through one module every Game shares (`@shared/kinds`). Tidy Up sorts them, and Go Together finds which go together.

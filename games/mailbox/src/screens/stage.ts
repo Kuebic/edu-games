@@ -5,19 +5,10 @@
 import { playStage, wait, type Card, type PlayStage } from '@shared/sort';
 import type { App } from '../app';
 import { h } from '../dom';
+import { letterArt } from '@shared/letters';
 import { capital, lookFor, type Letter } from '../letters';
 
 const END_MS = 1300;
-
-/** A letter on a card: a 100-unit square with its baseline at 66, the letter 60 units high in the em. */
-export function letterArt(text: string): string {
-  return (
-    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<line class="baseline" x1="12" x2="88" y1="66" y2="66"/>' +
-    `<text class="letter" x="50" y="66" text-anchor="middle">${text}</text>` +
-    '</svg>'
-  );
-}
 
 /** A lowercase letter on its card: the Thing both Ways move. */
 export function letterCard(letter: Letter, tag: 'div' | 'button' = 'div'): HTMLElement {
@@ -31,8 +22,8 @@ function plate(letter: Letter | undefined, hint: number): string {
   if (!letter) return '';
   const hinted = hint > 0;
   return (
-    `<text class="letter cap" x="${hinted ? 44 : 60}" y="58" text-anchor="middle">${capital(letter)}</text>` +
-    (hinted ? `<text class="letter hint" x="78" y="58" text-anchor="middle" opacity="${hint}">${letter}</text>` : '')
+    `<text class="site-letter cap" x="${hinted ? 44 : 60}" y="58" text-anchor="middle">${capital(letter)}</text>` +
+    (hinted ? `<text class="site-letter hint" x="78" y="58" text-anchor="middle" opacity="${hint}">${letter}</text>` : '')
   );
 }
 
@@ -49,7 +40,7 @@ function mailboxArt(letter: Letter | undefined, hint: number): string {
     '<path d="M16 30q4-8 14-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>' +
     '<rect x="6" y="28" width="10" height="54" rx="4" fill="#2a63c4" stroke="#1f4f9e" stroke-width="2.5"/>' +
     '<rect x="22" y="23" width="76" height="47" rx="8" fill="#fff"/>' +
-    '<line class="baseline" x1="28" x2="92" y1="58" y2="58"/>' +
+    '<line class="site-baseline" x1="28" x2="92" y1="58" y2="58"/>' +
     `<g class="plate">${plate(letter, hint)}</g>` +
     '<g class="flag"><rect x="102" y="58" width="4" height="30" rx="2" fill="#c9ced6" stroke="#8d95a3" stroke-width="1"/>' +
     '<rect x="105" y="58" width="13" height="10" rx="2" fill="#e5372f" stroke="#a8231d" stroke-width="1"/></g>' +
@@ -98,9 +89,9 @@ export function card(letter: Letter): Card {
   const art = h('span', {
     class: 'card-art',
     html:
-      '<svg viewBox="0 0 100 100" aria-hidden="true"><line class="baseline" x1="4" x2="96" y1="66" y2="66"/>' +
-      `<text class="letter" x="30" y="66" text-anchor="middle">${capital(letter)}</text>` +
-      `<text class="letter" x="72" y="66" text-anchor="middle">${letter}</text></svg>`,
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><line class="site-baseline" x1="4" x2="96" y1="66" y2="66"/>' +
+      `<text class="site-letter" x="30" y="66" text-anchor="middle">${capital(letter)}</text>` +
+      `<text class="site-letter" x="72" y="66" text-anchor="middle">${letter}</text></svg>`,
   });
   return { art, text: lookFor(letter) };
 }

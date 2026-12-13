@@ -56,20 +56,25 @@ describe('the Voice', () => {
       expect(named(fakeSynth([aVoice('Daniel', 'en-GB'), aVoice('Karen', 'en-AU')]))).toBe('Karen');
     });
 
-    it('else a local en-US, else any en-US, else any English, else the engine’s default', () => {
+    it('prefers local English over even a named remote voice, then any English over the engine’s default', () => {
       expect(named(fakeSynth([aVoice('Remote', 'en-US', false), aVoice('Local', 'en-US')]))).toBe('Local');
-      expect(named(fakeSynth([aVoice('Daniel', 'en-GB'), aVoice('Remote', 'en-US', false)]))).toBe('Remote');
+      expect(named(fakeSynth([aVoice('Daniel', 'en-GB'), aVoice('Samantha', 'en-US', false)]))).toBe('Daniel');
       expect(named(fakeSynth([aVoice('Amélie', 'fr-CA'), aVoice('Daniel', 'en-GB')]))).toBe('Daniel');
       expect(named(fakeSynth([aVoice('Amélie', 'fr-CA')]))).toBeUndefined();
     });
 
-    it('again when the browser fills the list late', () => {
+    it('only includes personal details with an explicit on-device voice, even as the list changes', () => {
       const synth = fakeSynth([]);
       const voice = voiceOver(synth);
-      synth.voices = [aVoice('Samantha', 'en-US')];
-      synth.dispatchEvent(new Event('voiceschanged'));
-      void voice.say('hi');
-      expect(synth.spoken[0]!.voice?.name).toBe('Samantha');
+      const ask = () => void voice.say('Find S!', { localText: 'Find S for Sam!' });
+      ask();
+      for (const local of [false, true, false]) {
+        synth.voices = [aVoice('Samantha', 'en-US', local)];
+        synth.dispatchEvent(new Event('voiceschanged'));
+        ask();
+      }
+      expect(synth.spoken.map((u) => u.text)).toEqual(['Find S!', 'Find S!', 'Find S for Sam!', 'Find S!']);
+      expect(synth.spoken[2]!.voice?.name).toBe('Samantha');
     });
   });
 

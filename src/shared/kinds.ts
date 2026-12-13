@@ -150,6 +150,11 @@ const words = new Map([...clipsByWord(files)].map(([word, url]) => [word, clip(u
 /** A Word's clip: a color, a shape, a group or a Thing's name. A space in it is a hyphen in the file name. */
 export const word = (said: string): Clip | undefined => words.get(said.replace(/ /g, '-'));
 
+/** Prepare just the Words of a Round, even when a Game uses a large collection. */
+export function prepareWords(names: readonly string[]): void {
+  for (const name of names) void word(name)?.preload();
+}
+
 /** Stops every Word, so a new grab or tap never talks over the last one. */
 export function hushWords(): void {
   for (const w of words.values()) w.stop();

@@ -27,11 +27,7 @@ export interface Sound {
   /** The context, for a Game's own recipes, when sound is on and the context is running; else undefined. */
   audio(): AudioContext | undefined;
   note(note: Note): void;
-  /**
-   * A clip to play. Fetched and decoded once the context exists, so register clips at load and play
-   * them any time: a play before the clip is ready, or with sound off, is silent. A failed fetch is too.
-   * Playing resolves when the clip ends, or at once when it's silent; `ready()` says which it will be.
-   */
+  /** A lightweight handle. Nothing is fetched or decoded until a preload or play after unlock. */
   clip(url: string): Clip;
   /** The site's cheer jingle (Kenney's CC0), for a Level done. */
   cheer(): void;
@@ -43,7 +39,9 @@ export interface Sound {
 export interface Clip {
   /** Plays it. Resolves when it ends, or at once when it's silent. */
   (): Promise<void>;
-  /** True when a play now would be heard: decoded, with sound on and the context running. */
+  /** Prepare a clip for the current Round. Loading and playing the same URL share one decode. */
+  preload(): Promise<void>;
+  /** True when a play can start immediately: decoded, with sound on and the context running. */
   ready(): boolean;
   /** Stops every play of it at once; each resolves. For a long clip, like a song, that's left partway. */
   stop(): void;
@@ -58,72 +56,116 @@ export interface SoundEnv {
   vibrate?: (ms: number) => void;
 }
 
+const CACHE_LIMIT = 32;
+
 export function createSound(env: SoundEnv): Sound {
   let context: AudioContext | undefined;
   let enabled = true;
-  /** Every registered clip's URL and, once decoded, its buffer. The cheer is one from the start. */
-  const clips = new Map<string, AudioBuffer | undefined>([[cheerUrl, undefined]]);
-  /** Each clip's plays still going, oldest first: when each started on the context's clock, and how to end it. */
-  const playing = new Map<string, { started: number; source: AudioBufferSourceNode; end: () => void }[]>();
+  // The service worker keeps the compressed files for offline play. Keep just the last few
+  // decoded buffers here; a source still playing holds its own reference after eviction.
+  const buffers = new Map<string, AudioBuffer>();
+  const loading = new Map<string, Promise<void>>();
+  type Play = { started?: number; source?: AudioBufferSourceNode; end: () => void };
+  const playing = new Map<string, Play[]>();
 
-  function decode(url: string): void {
-    if (!context || !env.fetch) return;
-    env
-      .fetch(url)
+  function cached(url: string): AudioBuffer | undefined {
+    const buffer = buffers.get(url);
+    if (buffer) {
+      // Move to the recent end of the insertion-ordered Map.
+      buffers.delete(url);
+      buffers.set(url, buffer);
+    }
+    return buffer;
+  }
+
+  function preload(url: string): Promise<void> {
+    if (!enabled || !context || !env.fetch || cached(url)) return Promise.resolve();
+    const pending = loading.get(url);
+    if (pending) return pending;
+    // Never hold up a Round indefinitely, even if a fetch or decoder stalls. A later tap can retry.
+    const controller = new AbortController();
+    const failed = new Promise<undefined>((resolve) => {
+      controller.signal.onabort = () => resolve(undefined);
+    });
+    const guard = setTimeout(() => controller.abort(), 2000);
+    const decode = env.fetch(url, { signal: controller.signal })
       .then((response) => response.arrayBuffer())
       .then((data) => context!.decodeAudioData(data))
-      .then((buffer) => clips.set(url, buffer))
-      .catch(() => {});
+      .catch(() => undefined);
+    const load = Promise.race([decode, failed]).then((buffer) => {
+      clearTimeout(guard);
+      loading.delete(url);
+      if (!buffer) return;
+      buffers.set(url, buffer);
+      if (buffers.size > CACHE_LIMIT) buffers.delete(buffers.keys().next().value!);
+    });
+    loading.set(url, load);
+    return load;
   }
 
   const audio = (): AudioContext | undefined => (enabled && context?.state === 'running' ? context : undefined);
 
-  const play = (url: string): Promise<void> => {
-    const buffer = clips.get(url);
-    const live = audio();
-    if (!buffer || !live) return Promise.resolve();
-    const source = live.createBufferSource();
-    source.buffer = buffer;
-    source.connect(live.destination);
+  function play(url: string): Promise<void> {
+    if (!enabled || !context) return Promise.resolve();
     return new Promise((resolve) => {
+      // Track the request before loading: a tap on another word must cancel even a cold play.
       const plays = playing.get(url) ?? [];
       playing.set(url, plays);
-      const now = { started: live.currentTime, source, end };
+      const now: Play = { end };
+      plays.push(now);
+      let guard: ReturnType<typeof setTimeout>;
       function end() {
         clearTimeout(guard);
         const at = plays.indexOf(now);
-        if (at >= 0) plays.splice(at, 1);
+        if (at < 0) return;
+        plays.splice(at, 1);
+        if (!plays.length) playing.delete(url);
         resolve();
       }
-      // A context suspended mid-clip never ends it; don't let a Game hang waiting.
-      const guard = Number.isFinite(buffer.duration) ? setTimeout(end, buffer.duration * 1000 + 500) : undefined;
-      source.onended = end;
-      plays.push(now);
-      source.start();
+      function start(buffer?: AudioBuffer) {
+        if (!plays.includes(now)) return;
+        const live = audio();
+        if (!buffer || !live) return end();
+        const source = live.createBufferSource();
+        source.buffer = buffer;
+        source.connect(live.destination);
+        now.started = live.currentTime;
+        now.source = source;
+        // A context suspended mid-clip never ends it; don't let a Game hang waiting.
+        guard = setTimeout(end, buffer.duration * 1000 + 500);
+        source.onended = end;
+        source.start();
+      }
+      const buffer = cached(url);
+      if (buffer) start(buffer); // The ABC song reads its clock in this same turn.
+      else void preload(url).then(() => start(cached(url)));
     });
-  };
+  }
 
   function stop(url: string): void {
     for (const play of [...(playing.get(url) ?? [])]) {
-      play.source.onended = null;
-      try {
-        play.source.stop();
-      } catch {
-        // Already stopped: fine.
+      if (play.source) {
+        play.source.onended = null;
+        try {
+          play.source.stop();
+        } catch {
+          // Already stopped: fine.
+        }
       }
       play.end();
     }
   }
 
   function time(url: string): number | undefined {
-    const play = playing.get(url)?.at(-1);
-    if (!play || !context) return undefined;
-    return Math.max(0, context.currentTime - play.started - (context.outputLatency || 0));
+    const started = playing.get(url)?.at(-1)?.started;
+    if (started === undefined || !context) return undefined;
+    return Math.max(0, context.currentTime - started - (context.outputLatency || 0));
   }
 
   return {
     setSoundEnabled(on) {
       enabled = on;
+      if (!on) for (const url of playing.keys()) stop(url);
     },
 
     unlockAudio() {
@@ -134,7 +176,6 @@ export function createSound(env: SoundEnv): Sound {
         } catch {
           return;
         }
-        for (const url of clips.keys()) decode(url);
       }
       if (context.state !== 'running' && context.state !== 'closed') void context.resume();
     },
@@ -160,12 +201,9 @@ export function createSound(env: SoundEnv): Sound {
     },
 
     clip(url) {
-      if (!clips.has(url)) {
-        clips.set(url, undefined);
-        if (context) decode(url);
-      }
       return Object.assign(() => play(url), {
-        ready: () => clips.get(url) !== undefined && audio() !== undefined,
+        preload: () => preload(url),
+        ready: () => buffers.has(url) && audio() !== undefined,
         stop: () => stop(url),
         time: () => time(url),
       });

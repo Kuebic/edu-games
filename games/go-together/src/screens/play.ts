@@ -191,6 +191,7 @@ export function playScreen(app: App): () => void {
     leaveBoard?.();
     s.stage.replaceChildren();
     const deal = nextDeal();
+    for (const group of deal.groups) void word(group.word)?.preload();
     leaveBoard = board(s, deal, () => s.end(card(deal), next));
   }
 

@@ -15,30 +15,27 @@ describe('levels', () => {
     expect(LEVELS).toHaveLength(PACKS.length * LEVELS_PER_PACK);
   });
 
-  PACKS.forEach((spec, i) => {
-    describe(`pack ${i + 1}: ${spec.name}`, () => {
+  it.each(PACKS.map((spec, i) => [i + 1, spec.name, spec, i] as const))(
+    'pack %i (%s) levels and pool keep to the pack',
+    (_, __, spec, i) => {
       const levels = LEVELS.filter((l) => l.pack === i + 1);
-
-      for (const level of levels) {
-        it(`level ${level.index} is valid, has the right par, and keeps to the pack`, () => {
-          expect(puzzleProblems(level.board, level.par, spec)).toEqual([]);
-        });
-      }
-
+      const problems = levels.flatMap((level) =>
+        puzzleProblems(level.board, level.par, spec).map((p) => `level ${level.index}: ${p}`),
+      );
+      expect(problems).toEqual([]);
       if (spec.needs) {
-        it(`shows ${spec.needs} at least once`, () => {
-          expect(levels.some((l) => showsNeed(measure(l.board), spec.needs!))).toBe(true);
-        });
+        expect(levels.some((l) => showsNeed(measure(l.board), spec.needs!)), `needs ${spec.needs}`).toBe(true);
       }
-
-      it('has a pool of puzzles that all keep to the pack', () => {
-        const pool = POOLS[i]!;
-        expect(pool.length).toBeGreaterThanOrEqual(100);
-        const bad = pool.filter(([board, par]) => puzzleProblems(board, par, spec).length > 0);
-        expect(bad).toEqual([]);
-      });
-    });
-  });
+      const pool = POOLS[i]!;
+      expect(pool.length).toBeGreaterThanOrEqual(100);
+      const bad = pool.flatMap(([board, par], index) =>
+        puzzleProblems(board, par, spec).map((problem) => `pool puzzle ${index + 1}: ${problem}`),
+      );
+      expect(bad).toEqual([]);
+    },
+    // The bonus Pack solves a hundred 26–60 move puzzles, even under coverage.
+    60_000,
+  );
 
   it('starts with one car in the way', () => {
     const first = measure(LEVELS[0]!.board);

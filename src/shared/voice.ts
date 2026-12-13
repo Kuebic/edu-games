@@ -16,8 +16,9 @@ export interface Voice {
    * Say a line, cutting off whatever was being said. Resolves when the line ends or is cut off, at
    * once when the browser can't speak or the Voice is off. Never rejects, and never hangs: a guard
    * timer of 1.5 s + 90 ms a character resolves it when the engine never fires `end`.
+   * Put personal details only in `localText`. Remote and unknown voices get the generic line instead.
    */
-  say(text: string): Promise<void>;
+  say(text: string, options?: { localText: string }): Promise<void>;
   /** Stop speaking. */
   hush(): void;
 }
@@ -35,15 +36,16 @@ export function createVoice(synth: SpeechSynthesis | undefined, page?: Page): Vo
   // Chrome garbage-collects an unreferenced utterance mid-line, and its `end` never fires.
   let current: SpeechSynthesisUtterance | undefined;
 
-  /** English, preferring the names that sound kindest; picked again whenever the list changes, since iOS and Chrome fill it late. */
+  /** On-device English first, then preferred names; picked again whenever the list changes, since iOS and Chrome fill it late. */
   function pickVoice(): void {
     if (!synth) return;
     const english = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
+    const local = english.filter((v) => v.localService);
+    const pool = local.length ? local : english;
     voice =
-      PREFERRED.map((name) => english.find((v) => v.name.includes(name))).find(Boolean) ??
-      english.find((v) => v.lang === 'en-US' && v.localService) ??
-      english.find((v) => v.lang === 'en-US') ??
-      english[0] ??
+      PREFERRED.map((name) => pool.find((v) => v.name.includes(name))).find(Boolean) ??
+      pool.find((v) => v.lang === 'en-US') ??
+      pool[0] ??
       null;
   }
 
@@ -77,8 +79,9 @@ export function createVoice(synth: SpeechSynthesis | undefined, page?: Page): Vo
       synth.speak(silent);
     },
 
-    say(text) {
+    say(generic, options) {
       if (!synth || !enabled) return Promise.resolve();
+      const text = voice?.localService && options ? options.localText : generic;
       synth.cancel();
       return new Promise((resolve) => {
         const line = new SpeechSynthesisUtterance(text);

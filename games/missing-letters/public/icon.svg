@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#efeaff"/>
+  <g font-family="Andika, 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#2b3445">
+    <rect x="9" y="22" width="31" height="31" rx="7" fill="#fff" stroke="#d5dcea" stroke-width="2.5"/>
+    <text x="24.5" y="48">A</text>
+    <rect x="44.5" y="22" width="31" height="31" rx="7" fill="#fff8dc" stroke="#ffb020" stroke-width="3.5" stroke-dasharray="6 4"/>
+    <rect x="80" y="22" width="31" height="31" rx="7" fill="#fff" stroke="#d5dcea" stroke-width="2.5"/>
+    <text x="95.5" y="48">C</text>
+    <g transform="rotate(-10 60 84)">
+      <rect x="41" y="65" width="38" height="38" rx="9" fill="#7a6cf0" stroke="#5a4bd1" stroke-width="3"/>
+      <text x="60" y="95" font-size="34" fill="#fff">B</text>
+    </g>
+    <path d="M60 60v-3" stroke="#ffb020" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

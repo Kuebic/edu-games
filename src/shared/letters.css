@@ -1,0 +1,23 @@
+/* The letters (letters.ts, site ADR 0019): one font, one baseline, in every Game that draws letters.
+   A Game sets --site-letter-size where its letters are bigger or smaller than a card's. */
+
+:root {
+  /* Andika's letters: the same single-story a and g on every phone. */
+  --site-letters: 'Mailbox Letters', sans-serif;
+  --site-letter-size: 60px;
+  --site-letter-ink: #2b3445;
+  --site-baseline: #c8d2e4;
+}
+
+.site-letter {
+  font-family: var(--site-letters);
+  font-weight: 700;
+  font-size: var(--site-letter-size);
+  fill: var(--site-letter-ink);
+}
+
+.site-baseline {
+  stroke: var(--site-baseline);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}

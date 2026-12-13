@@ -1,5 +1,7 @@
 # Credits
 
+The Names and the Letter font are the site's since site ADR 0019, in `src/shared/assets/letters/`; Missing Letters and Sound Out use them too. They're made and credited here.
+
 ## Names
 
 Made by `npm run game mailbox names`: the name only, trimmed of silence and the breaths after it, levelled and faded, as MP3. Changed recordings under CC BY stay under CC BY.

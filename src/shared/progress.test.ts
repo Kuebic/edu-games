@@ -112,7 +112,9 @@ describe('Saved progress', () => {
     expect(progress.marks(1).map((m) => m.done)).toEqual([false, false, false]);
     expect(progress.settings).toEqual({ sound: true, voice: true, everyLevelOpen: true });
     expect(progress.game).toEqual({ skin: 'sun', drafts: {} });
-    expect(openProgress(device({ 'g:v1': '{not json' }).storage, spec, quiet).mark(0, 0).done).toBe(false);
+    const broken = openProgress(device({ 'g:v1': '{not json' }).storage, spec, quiet);
+    expect(broken.mark(0, 0).done).toBe(false);
+    expect(broken.saveStatus.value).toBe('unreadable');
   });
 
   it('finishes a Level once, keeps a Sparkle once earned, and says what was new', () => {
@@ -187,7 +189,13 @@ describe('Saved progress', () => {
       },
     });
     const progress = openProgress(blocked, spec, quiet);
+    expect(progress.saveStatus.value).toBe('unavailable');
     expect(() => progress.finish(0, 0)).not.toThrow();
+    expect(progress.saveStatus.value).toBe('failed');
     expect(progress.mark(0, 0).done).toBe(true);
+    const unavailable = openProgress(gameStorage('g', undefined), spec, quiet);
+    unavailable.finish(0, 0);
+    expect(unavailable.saveStatus.value).toBe('unavailable');
+    expect(unavailable.mark(0, 0).done).toBe(true);
   });
 });

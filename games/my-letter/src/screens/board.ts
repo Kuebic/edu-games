@@ -18,6 +18,8 @@ export function boardScreen(app: App): () => void {
 
   // Each tap takes over from the last: its line cuts the last one off, and the last one's clip stays unplayed.
   let taps = 0;
+  let lastClip: ReturnType<typeof letterSound>;
+  void abcSong.preload();
   const letters = boardLetters(app.progress.game.name).map(({ letter, mine }, i) => {
     const b = h('button', { class: mine ? 'board-letter board-mine' : 'board-letter', label: letter, text: letter });
     // Only the pop-in waits its turn; a dance or a shake starts at once.
@@ -28,7 +30,11 @@ export function boardScreen(app: App): () => void {
       replay(b, 'dance');
       hush();
       // Only a clip that will be heard gets "B says"; else the letter's name alone (ADR 0001).
+      lastClip?.stop();
       const letterClip = letterSound(letter);
+      lastClip = letterClip;
+      await letterClip?.preload();
+      if (tap !== taps) return;
       if (!letterClip?.ready()) return void say(foundLine(letter));
       await say(saysLine(letter));
       if (tap === taps) void letterClip();
@@ -51,9 +57,17 @@ export function boardScreen(app: App): () => void {
    * Sings the ABC song, lighting and shaking each letter as it's sung, then every letter dances at "Now I
    * know my ABCs". Where the song won't be heard (sound off), the letters still go along on the clock.
    */
-  function sing(): void {
-    taps++;
+  async function sing(): Promise<void> {
+    const tap = ++taps;
+    lastClip?.stop();
     hush();
+    showSong(true);
+    stopSong = () => {
+      taps++;
+      showSong(false);
+    };
+    await abcSong.preload();
+    if (tap !== taps) return;
     const heard = abcSong.ready();
     const started = performance.now();
     const clock = (): number | undefined => (heard ? abcSong.time() : (performance.now() - started) / 1000);
@@ -90,7 +104,6 @@ export function boardScreen(app: App): () => void {
       frame = requestAnimationFrame(tick);
     };
 
-    showSong(true);
     if (heard) void abcSong().then(end);
     tick();
   }
@@ -107,6 +120,7 @@ export function boardScreen(app: App): () => void {
 
   return () => {
     taps++;
+    lastClip?.stop();
     hush();
     stopSong();
   };

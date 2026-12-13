@@ -19,7 +19,7 @@ export interface Game {
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Folder names that would collide with the build's output or the dev server's paths. */
-const RESERVED = ['assets', 'games', 'src', 'public', 'scripts'];
+const RESERVED = ['assets', 'games', 'hub', 'src', 'public', 'scripts'];
 const KEYS = ['name', 'category', 'tile', 'shelf', 'added'];
 
 /** Checks one game.json. Throws an error that names the file. */

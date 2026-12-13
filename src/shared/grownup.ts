@@ -4,7 +4,24 @@
 import './grownup.css';
 import { holdToActivate } from './hold';
 import type { Progress } from './progress';
+import { buildId, offlineStatus, type OfflineStatus } from './status';
+import type { SaveStatus } from './storage';
 import { canSpeak } from './voice';
+
+const OFFLINE: Record<OfflineStatus, string> = {
+  preparing: 'Preparing for offline play…',
+  ready: 'Ready offline',
+  unsupported: import.meta.env.DEV ? 'Offline play disabled in development' : 'Offline play unavailable in this browser',
+  error: 'Offline setup failed. Reopen while online to try again.',
+  updating: 'Ready offline · Return all games to the Hub to update',
+};
+
+const SAVE_WARNING: Record<SaveStatus, string> = {
+  ok: '',
+  unavailable: 'This browser won’t save progress. Allow site storage before opening the game again.',
+  unreadable: 'Couldn’t read saved progress on this device. Check site storage before playing.',
+  failed: 'Changes weren’t saved. Allow site storage or free up space, then try again.',
+};
 
 export interface CornerSpec {
   /** The Game speaks, so the Voice switch shows (where the browser can speak). */
@@ -142,6 +159,8 @@ export function grownUpCorner(root: HTMLElement, progress: Progress<unknown>, sp
     const close = () => {
       // A text box still focused saves on its blur, before the Game's `closed` reads it.
       if (document.activeElement instanceof HTMLElement && panel.contains(document.activeElement)) document.activeElement.blur();
+      stopSavingStatus();
+      stopOfflineStatus();
       veil?.remove();
       veil = undefined;
       spec.closed?.();
@@ -159,6 +178,7 @@ export function grownUpCorner(root: HTMLElement, progress: Progress<unknown>, sp
 
     const setting = (label: string, name: 'sound' | 'voice' | 'everyLevelOpen') =>
       switchRow(label, () => progress.settings[name], (on) => progress.set(name, on));
+    const sound = setting('Sound', 'sound');
 
     const rows = document.createElement('div');
     rows.className = 'site-corner-rows';
@@ -180,19 +200,52 @@ export function grownUpCorner(root: HTMLElement, progress: Progress<unknown>, sp
       progress.reset();
       drawRows();
       erase.classList.remove('site-armed');
-      erase.textContent = 'Progress erased';
+      erase.textContent = progress.saveStatus.value === 'ok' ? 'Progress erased' : 'Reset for this session only';
       erase.disabled = true;
     });
+
+    const warning = document.createElement('div');
+    warning.className = 'site-save-warning';
+    warning.setAttribute('role', 'alert');
+    const problem = document.createElement('span');
+    const retry = button('site-retry', 'Try saving again');
+    retry.addEventListener('click', () => {
+      progress.save();
+      if (warning.hidden) sound.focus();
+    });
+    warning.append(problem, retry);
+    const stopSavingStatus = progress.saveStatus.watch((state) => {
+      warning.hidden = state === 'ok';
+      problem.textContent = SAVE_WARNING[state];
+      retry.hidden = state !== 'failed';
+      if (erase.disabled && state === 'ok') erase.textContent = 'Progress erased';
+    });
+
+    const info = document.createElement('footer');
+    info.className = 'site-corner-info';
+    const offline = document.createElement('span');
+    offline.className = 'site-offline';
+    offline.setAttribute('role', 'status');
+    const stopOfflineStatus = offlineStatus.watch((state) => {
+      offline.dataset.status = state;
+      offline.textContent = OFFLINE[state];
+    });
+    const build = document.createElement('span');
+    build.className = 'site-build';
+    build.textContent = `Build ${buildId}`;
+    info.append(offline, build);
 
     const done = button('site-corner-done', 'Done');
     done.addEventListener('click', close);
 
     panel.append(
       heading,
-      setting('Sound', 'sound'),
+      warning,
+      sound,
       ...(spec.voice && env.canSpeak ? [setting('Voice', 'voice')] : []),
       ...(spec.levels === false ? [] : [setting('Every level open', 'everyLevelOpen')]),
       rows,
+      info,
       note,
       ...(spec.levels === false ? [] : [erase]),
       done,
@@ -205,7 +258,7 @@ export function grownUpCorner(root: HTMLElement, progress: Progress<unknown>, sp
     });
     veil.append(panel);
     root.append(veil);
-    panel.querySelector<HTMLElement>('.site-switch')!.focus();
+    sound.focus();
   }
 
   return {

@@ -13,3 +13,12 @@ Amended 2026-09-29: `landed(thing, first)` says whether a Thing is the first int
 Amended by 0017: Piggy Bank's Find, and Mailbox's, play on the shared asking screen, `askRounds`.
 
 Amended 2026-11-08: `landed(thing, first, pressed)` also says whether the child tapped the Bin rather than dragging to it, so a Game says the Bin's Word on every tap, the way a tap on anything says what it is, and stays quiet on a repeat drag. A Thing put in by itself after two Misses is not a tap.
+
+Amended: a Game may give `served`, called as each Thing comes out onto the Spot. Sound Out's pictures say their word there, since a child sorts them by a sound she has to hear.
+
+Amended 2026-12-09, after a review of how a child and a grown-up play together:
+
+- The cheer's Next takes no press for its first 0.9 seconds, in every Game on the stage, so the card is seen before an eager finger moves on.
+- A card may give `tapped`: its picture becomes a button with a speaker mark, and says the word or sound again.
+- A Game may give `glowFrom`, the nudge from which the Thing's own Bin glows. It is the first if left out, as Tidy Up, Mailbox and Piggy Bank play; Sound Out waits for the third.
+- The stage takes a `middle`, something small between Back and the gear: Missing Letters shows its Rung there.

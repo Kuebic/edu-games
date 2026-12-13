@@ -1,6 +1,6 @@
 import { startGame } from '@shared/shell';
 import { grownUpCorner } from '@shared/grownup';
-import type { LevelSelectView } from '@shared/level-select';
+import { gameScreens } from '@shared/screens';
 import { unlockVoice } from '@shared/voice';
 import './style.css';
 import type { App } from './app';
@@ -11,16 +11,7 @@ import { showSelect } from './screens/select';
 // Browsers only start the Voice after a touch.
 const { root, storage } = startGame('hop-race', { unlock: unlockVoice });
 const progress = loadProgress(storage);
-let cleanup: (() => void) | void;
-/** The level select while it's up, so the Grown-up Corner can redraw it. */
-let select: LevelSelectView | undefined;
-
-function show(screen: () => (() => void) | void): void {
-  cleanup?.();
-  select = undefined;
-  root.replaceChildren();
-  cleanup = screen();
-}
+const { show, redraw } = gameScreens(root);
 
 const corner = grownUpCorner(root, progress, {
   voice: true,
@@ -32,17 +23,13 @@ const corner = grownUpCorner(root, progress, {
     'Nobody loses: the race ends when your child\'s animal is home. Races open in order, and Next goes on to the next one. ' +
     'Your child picks their animal on the first screen. ' +
     'Under the tracks, pick one player or two. With two, a second child plays the friend and taps its turns, and the race goes on until both are home.',
-  closed: () => select?.redraw(),
+  closed: redraw,
 });
 
 const app: App = {
   root,
   progress,
-  groups: (track) =>
-    show(() => {
-      select = showSelect(app, track);
-      return select.leave;
-    }),
+  groups: (track) => show(() => showSelect(app, track)),
   play: (track, race) => show(() => playScreen(app, track, race)),
   corner,
 };

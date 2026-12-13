@@ -26,7 +26,9 @@ export function findScreen(app: App): () => void {
   return askRounds<Money>(s, {
     next() {
       belly.replaceChildren();
-      return nextRound();
+      const round = nextRound();
+      for (const money of round.kinds) void word(money)?.preload();
+      return round;
     },
     asker: { el: pigEl, mouth: () => slotOf(s, pigEl) },
     thing: (money) => moneyPiece(money, 'button'),
@@ -38,13 +40,14 @@ export function findScreen(app: App): () => void {
       if (clip?.ready()) {
         bubbleArt.innerHTML = speakerIcon;
         askNote();
-        void clip();
       } else {
         const img = h('img');
         img.src = picture(money);
         img.alt = '';
         bubbleArt.replaceChildren(img);
       }
+      // A late load (e.g. Sound just switched on) can still say the Word alongside the picture.
+      void clip?.();
       replay(bubble, 'asking');
     },
     answered: () => bubble.classList.remove('up'),

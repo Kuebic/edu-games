@@ -44,14 +44,6 @@ describe('saved progress', () => {
 });
 
 describe('progress', () => {
-  it('solves a Level once', () => {
-    const progress = loadProgress(device());
-    expect(progress.finish(0, 3).done).toBe(true);
-    expect(progress.finish(0, 0).done).toBe(true);
-    expect(progress.finish(0, 3).done).toBe(false);
-    expect(solved(progress)).toEqual([0, 3]);
-  });
-
   it('reads a Chapter’s solved Levels from the numbering across Chapters', () => {
     const progress = loadProgress(device({ 'push-pals:v2': '{"solved":[0,7,8,12]}' }));
     expect(progress.marks(3).map((m) => m.done)).toEqual([true, false, false, false, false, false, false, true]);

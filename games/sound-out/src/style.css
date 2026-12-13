@@ -1,0 +1,420 @@
+:root {
+  --cream: #fff6ea;
+  --cream-2: #fdebd3;
+  --ink: #2b3445;
+  --site-lip: #0000001a;
+  --site-ring: #7a6cf0;
+  --site-focus: #5a4bd1;
+  /* The Topic's colour on the play screen: Sounds orange, Words violet. */
+  --topic: #e8662c;
+  --topic-dark: #b94a17;
+  --topic-soft: #ffe9d6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  touch-action: none;
+}
+
+#app {
+  height: 100%;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 10%, #ffe3cf 0 80px, transparent 81px),
+    radial-gradient(circle at 90% 20%, #e4e0ff 0 64px, transparent 65px),
+    linear-gradient(var(--cream), var(--cream-2));
+}
+
+.way-build {
+  --topic: #7a6cf0;
+  --topic-dark: #5a4bd1;
+  --topic-soft: #efeaff;
+}
+
+/* ---------- A Tile's face ---------- */
+
+.face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.face svg {
+  pointer-events: none;
+}
+
+.face .site-letter {
+  font-size: 66px;
+}
+
+/* A Sound's two letters, close together on one Tile. */
+.face.two .site-letter {
+  font-size: 54px;
+  letter-spacing: -1px;
+}
+
+/* ---------- A card: a Sound in Find, a picture in Sort ---------- */
+
+.card {
+  width: var(--site-sort-thing);
+  height: var(--site-sort-thing);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 20%;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 3px #e3e8f2,
+    0 5px 0 #0000001f;
+}
+
+.glyph {
+  line-height: 1;
+  pointer-events: none;
+}
+
+.card.pic .glyph {
+  font-size: calc(var(--site-sort-thing) * 0.62);
+}
+
+.site-sort-pile .card {
+  position: relative;
+  width: min(52px, 8.5vh);
+  height: min(52px, 8.5vh);
+  box-shadow:
+    inset 0 0 0 2px #e3e8f2,
+    0 3px 0 #0000001f;
+}
+
+/* A Sound's card says itself as a Round opens. */
+.card.say {
+  animation: say 520ms ease-in-out;
+}
+
+.prompt {
+  position: relative;
+}
+
+.site-sort-pile .card.pic .glyph {
+  font-size: min(32px, 5.2vh);
+}
+
+/* Things go all the way in, small. */
+.way-sort,
+.way-find {
+  --site-sort-in: 0.25;
+}
+
+/* ---------- Find: the parrot that asks ---------- */
+
+.asker-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(52vw, 220px, 30vh);
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--topic-soft);
+  box-shadow:
+    inset 0 0 0 5px var(--topic),
+    0 6px 0 #0000001f;
+}
+
+.asker-face {
+  font-size: min(30vw, 128px, 17vh);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* What it was given, once it's right: the Sound on a small Tile at its shoulder. */
+.asker-got {
+  position: absolute;
+  right: -8%;
+  top: -8%;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  pointer-events: none;
+}
+
+.asker-got:not(:empty) {
+  background: var(--topic);
+  box-shadow: 0 4px 0 #0000001f;
+  animation: pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.asker-got .site-letter {
+  fill: #fff;
+}
+
+/* It says the sound: two rings go out from it. */
+.asker-body::before,
+.asker-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid var(--topic);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.asker.talk .asker-body::before {
+  animation: ring 700ms ease-out;
+}
+
+.asker.talk .asker-body::after {
+  animation: ring 700ms ease-out 180ms;
+}
+
+.asker.talk .asker-face {
+  animation: nod 420ms ease-in-out;
+}
+
+.asker.dance .asker-face {
+  animation: wobble 500ms ease-in-out 2;
+}
+
+/* ---------- Sort: a box for each Sound ---------- */
+
+.box {
+  height: 100%;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.box-body {
+  position: relative;
+  display: block;
+  width: min(94%, 170px, 25vh);
+  aspect-ratio: 1 / 1.1;
+  margin-bottom: 6px;
+}
+
+.box-front {
+  position: absolute;
+  inset: 30% 0 0;
+  border-radius: 10% 10% 16% 16%;
+  background: var(--topic);
+  box-shadow:
+    inset 0 0 0 4px var(--topic-dark),
+    0 5px 0 #0000001f;
+}
+
+.box-front .site-letter {
+  fill: #fff;
+}
+
+/* The pictures that have gone in, showing over the rim. */
+.box-got {
+  position: absolute;
+  inset: 0 4% auto;
+  height: 31%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 2%;
+  font-size: min(30px, 5vh);
+  line-height: 1;
+}
+
+.box-got > span {
+  animation: pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* The speaker at a box's corner: its sound, and no turn taken. */
+.box-hear {
+  position: absolute;
+  right: -6px;
+  top: calc(30% - 15px);
+  display: grid;
+  place-items: center;
+  width: min(36px, 32%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 #0000002b;
+  font-size: min(19px, 3.2vh);
+  line-height: 1;
+}
+
+.box-hear:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 #0000002b;
+}
+
+.box.say .box-body {
+  animation: say 520ms ease-in-out;
+}
+
+.box.dance .box-body {
+  animation: wobble 500ms ease-in-out 2;
+}
+
+/* ---------- Build: the picture and the sound boxes ---------- */
+
+.prompt {
+  display: grid;
+  place-items: center;
+  width: min(34vw, 150px, 20vh);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 24%;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 3px #e3e8f2,
+    0 5px 0 #0000001f;
+}
+
+.prompt .glyph {
+  font-size: min(22vw, 96px, 13vh);
+}
+
+.prompt.hop {
+  animation: hop 420ms ease-out;
+}
+
+/* A sound that was there from the start: a white card. */
+.site-fill-slot:not(.site-fill-gap) {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 2px #e3e8f2,
+    0 3px 0 #00000014;
+}
+
+/* A sound the child put in: the Topic's colour, so she sees what she did. */
+.site-fill-slot.site-fill-filled {
+  background: var(--topic);
+  box-shadow: 0 3px 0 #0000001f;
+}
+
+.site-fill-slot.site-fill-filled .site-letter {
+  fill: #fff;
+}
+
+/* Sounded out: each box lifts and glows while its sound plays. */
+.site-fill-slot.read {
+  translate: 0 -14%;
+  scale: 1.1;
+  box-shadow:
+    0 0 0 4px #ffce4f,
+    0 6px 0 #0000001f;
+  transition:
+    translate 140ms ease-out,
+    scale 140ms ease-out;
+}
+
+/* Blended: the boxes close up into the word. */
+.blended .site-fill-row {
+  gap: 0;
+  transition: gap 260ms ease-out;
+}
+
+/* ---------- The end of a Round ---------- */
+
+.card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18%;
+  background: var(--topic);
+}
+
+.card-art .site-letter {
+  fill: #fff;
+}
+
+.card-art.pic {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: inset 0 0 0 3px #e3e8f2;
+  container-type: size;
+}
+
+.card-art.pic .glyph {
+  font-size: 62cqmin;
+}
+
+/* Short landscape phones. */
+@media (max-height: 500px) {
+  .asker-body {
+    width: min(36vw, 36vh);
+  }
+
+  .asker-face {
+    font-size: min(20vw, 20vh);
+  }
+
+  .prompt {
+    width: 24vh;
+  }
+
+  .prompt .glyph {
+    font-size: 15vh;
+  }
+}
+
+@keyframes wobble {
+  25% { rotate: -6deg; }
+  75% { rotate: 6deg; }
+}
+
+@keyframes nod {
+  40% { translate: 0 -8%; rotate: -8deg; }
+}
+
+@keyframes say {
+  40% { scale: 1.1; }
+}
+
+@keyframes hop {
+  40% { translate: 0 -12%; scale: 1.08; }
+}
+
+@keyframes pop {
+  0% { scale: 0; }
+}
+
+@keyframes ring {
+  0% { opacity: 0.7; scale: 1; }
+  100% { opacity: 0; scale: 1.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

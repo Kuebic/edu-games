@@ -10,13 +10,13 @@ describe('levels', () => {
     });
   });
 
-  WORLDS.forEach((world) => {
-    describe(`world ${world.levels[0]!.world}: ${world.name}`, () => {
-      it.each(world.levels.map((level) => [level.id, level] as const))('%s passes the validator', (_, level) => {
-        expect(levelProblems(level)).toEqual([]);
-      });
-    });
-  });
+  it.each(WORLDS.map((world) => [world.levels[0]!.world, world.name, world] as const))(
+    'world %i (%s) levels pass the validator',
+    (_, __, world) => {
+      const problems = world.levels.flatMap((level) => levelProblems(level).map((p) => `${level.id}: ${p}`));
+      expect(problems).toEqual([]);
+    },
+  );
 
   it('never repeats a Level', () => {
     const boards = WORLDS.flatMap((world) => world.levels.map((level) => JSON.stringify([level.grid, level.items, level.start])));

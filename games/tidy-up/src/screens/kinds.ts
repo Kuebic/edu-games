@@ -8,7 +8,7 @@ import { playStage, replay, sortRounds, wait, type BinView } from '@shared/sort'
 import type { App } from '../app';
 import { h } from '../dom';
 import { GROUP_WORDS, kindsLookFor, kindsRounds, type Group, type KindsPiece, type KindsRound } from '../kinds';
-import { bump, drop, hushWords, pickUp, tidy, word } from '../sounds';
+import { bump, drop, hushWords, pickUp, prepareWords, tidy, word } from '../sounds';
 import { crateSvg } from './icons';
 
 /** The crates' own motion at the end, before the cheer. */
@@ -43,7 +43,11 @@ export function kindsScreen(app: App): () => void {
   const groupWord = (group: Group) => GROUP_WORDS[group];
 
   const leave = sortRounds<KindsPiece, Group>(s, {
-    next: () => (round = nextRound()),
+    next() {
+      round = nextRound();
+      prepareWords([...round.bins.map(groupWord), ...round.pile.map((piece) => piece.name)]);
+      return round;
+    },
     binOf: (piece) => piece.group,
     bin(group): BinView {
       const load = h('span', { class: 'load' });

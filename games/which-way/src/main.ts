@@ -1,6 +1,6 @@
 import { startGame } from '@shared/shell';
 import { grownUpCorner } from '@shared/grownup';
-import type { PracticeView } from '@shared/practice';
+import { gameScreens } from '@shared/screens';
 import { unlockVoice } from '@shared/voice';
 import './style.css';
 import type { App } from './app';
@@ -11,16 +11,7 @@ import { showStart } from './screens/practice';
 // Browsers only start the Voice after a touch.
 const { root, storage } = startGame('which-way', { unlock: unlockVoice });
 const progress = loadProgress(storage);
-let cleanup: (() => void) | void;
-/** Practice while it's up, so the Grown-up Corner can redraw it. */
-let start: PracticeView | undefined;
-
-function show(screen: () => (() => void) | void): void {
-  cleanup?.();
-  start = undefined;
-  root.replaceChildren();
-  cleanup = screen();
-}
+const { show, redraw } = gameScreens(root);
 
 const corner = grownUpCorner(root, progress, {
   voice: true,
@@ -32,17 +23,13 @@ const corner = grownUpCorner(root, progress, {
     'Then pick the arrows that come up: ←→ first, then ↑↓, then All. The pictures pick what goes: puppy, ball or car. ' +
     'It goes on for as long as your child likes, with a cheer every five. Left and right as words come later, around five or six, so point along the arrow with your finger rather than naming it. ' +
     'Your picks are kept for next time.',
-  closed: () => start?.redraw(),
+  closed: redraw,
 });
 
 const app: App = {
   root,
   progress,
-  start: () =>
-    show(() => {
-      start = showStart(app);
-      return start.leave;
-    }),
+  start: () => show(() => showStart(app)),
   play: () => show(() => playScreen(app)),
   corner,
 };

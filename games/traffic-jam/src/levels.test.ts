@@ -8,15 +8,15 @@ describe('levels', () => {
     for (const levels of LEVELS) expect(levels).toHaveLength(LEVELS_PER_CHAPTER);
   });
 
-  CHAPTERS.forEach((spec, c) => {
-    describe(`chapter ${c + 1}: ${spec.name}`, () => {
-      LEVELS[c]!.forEach((level, i) => {
-        it(`level ${i + 1} can be cleared and keeps to the chapter`, () => {
-          expect(levelProblems(level, spec)).toEqual([]);
-        });
-      });
-    });
-  });
+  it.each(CHAPTERS.map((spec, c) => [c + 1, spec.name, spec, c] as const))(
+    'chapter %i (%s) levels can be cleared and keep to the chapter',
+    (_, __, spec, c) => {
+      const problems = LEVELS[c]!.flatMap((level, i) =>
+        levelProblems(level, spec).map((p) => `level ${i + 1}: ${p}`),
+      );
+      expect(problems).toEqual([]);
+    },
+  );
 
   it('never repeats a Level', () => {
     const seen = LEVELS.flat().map((level) => JSON.stringify(level));

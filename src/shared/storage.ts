@@ -1,33 +1,43 @@
 // Where a Game keeps its Saved progress: localStorage in the browser, a Map in tests.
 // Every Game shares one origin, so every key is written as "<slug>:<key>".
 
+import { createStatus, type Status } from './status';
+
 /** The two Web Storage calls we need. localStorage in the browser, memoryStorage() in tests. */
 export type Backing = Pick<Storage, 'getItem' | 'setItem'>;
 
-/** One Game's corner of the device's storage. Never throws: blocked or full storage just forgets. */
+export type SaveStatus = 'ok' | 'unavailable' | 'unreadable' | 'failed';
+
+/** One Game's corner of the device's storage. A failure is reported to grown-ups, never thrown. */
 export interface GameStorage {
+  readonly saveStatus: Status<SaveStatus>;
   /** The JSON value saved under this key, or undefined if there is none or it can't be read. */
   read(key: string): unknown;
-  /** Saves a JSON-able value under this key. Silently does nothing if storage is blocked or full. */
+  /** Saves a JSON-able value under this key, including all changes since any failed write. */
   write(key: string, value: unknown): void;
 }
 
 export function gameStorage(slug: string, backing: Backing | undefined): GameStorage {
   const full = (key: string) => `${slug}:${key}`;
+  const { status: saveStatus, set } = createStatus<SaveStatus>(backing ? 'ok' : 'unavailable');
   return {
+    saveStatus,
     read(key) {
       try {
         const raw = backing?.getItem(full(key));
         return raw == null ? undefined : (JSON.parse(raw) as unknown);
-      } catch {
+      } catch (error) {
+        set(error instanceof SyntaxError ? 'unreadable' : 'unavailable');
         return undefined;
       }
     },
     write(key, value) {
+      if (!backing) return;
       try {
-        backing?.setItem(full(key), JSON.stringify(value));
+        backing.setItem(full(key), JSON.stringify(value));
+        set('ok');
       } catch {
-        // Private mode or full storage: keep playing without saving.
+        set('failed');
       }
     },
   };

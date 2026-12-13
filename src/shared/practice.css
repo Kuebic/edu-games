@@ -86,6 +86,51 @@
   border-radius: 16px;
 }
 
+/* What the Rungs count, small, over their row. */
+.site-rungs-title {
+  margin: 0 0 -6px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  opacity: 0.6;
+}
+
+/* A very short phone has no room for it. */
+@media (max-height: 600px) {
+  .site-rungs-title {
+    display: none;
+  }
+}
+
+/* The Rungs: one row, easiest on the left, the one it's on lit. */
+.site-rungs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+
+.site-rung {
+  height: 44px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--site-tool-ink);
+  box-shadow: 0 4px 0 var(--site-lip);
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.site-rung[aria-checked='true'] {
+  background: var(--site-group);
+  color: #fff;
+}
+
+.site-rung:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--site-lip);
+}
+
 /* One row of Ranges, as many as there are, on a phone. */
 .site-ranges {
   display: grid;
@@ -171,7 +216,8 @@
     height: 46px;
   }
 
-  .site-range {
+  .site-range,
+  .site-rung {
     height: 40px;
   }
 
@@ -218,7 +264,8 @@
     height: 44px;
   }
 
-  .site-range {
+  .site-range,
+  .site-rung {
     height: 38px;
   }
 

@@ -1,15 +1,13 @@
-// What Mailbox asks: the 26 letters, their Ranges, which ones look alike, and the Rounds of each Way. Pure,
+// What Mailbox asks: the site's 26 letters (@shared/letters), their Ranges here, and the Rounds of each Way. Pure,
 // with the random source passed in, so it's tested as data. A Letter is its lowercase form: the Things are
 // lowercase, the Mailboxes wear capitals (docs/spec.md).
 
 import { binsFrom, pileOf, PER_BIN, type Rng } from '@shared/sort';
 
-export type Letter = string;
-/** Every letter, in Scope order. Each is also its Name clip's file name. */
-export const LETTERS: readonly Letter[] = [...'abcdefghijklmnopqrstuvwxyz'];
-export const isLetter = (value: unknown): value is Letter => typeof value === 'string' && LETTERS.includes(value);
+import { capital, lookAlike, type Letter } from '@shared/letters';
 
-export const capital = (letter: Letter): string => letter.toUpperCase();
+export { capital, isLetter, LETTERS, lookAlike, type Letter } from '@shared/letters';
+
 /** What a Scope button shows: "Aa". */
 export const pairOf = (letter: Letter): string => capital(letter) + letter;
 
@@ -27,20 +25,6 @@ export const RANGES: readonly { label: string; letters: readonly Letter[] }[] = 
 
 /** Unlike and Tricky letters: their lowercase has to be learnt, so a Hint shows it at first. */
 export const HINTED: readonly Letter[] = [...RANGES[2]!.letters, ...RANGES[3]!.letters];
-
-/**
- * Letters a young child mixes up, as lowercase letters or as capitals: every two in a group look alike.
- * The lowercase b d p q are mirror images of each other, which children mix up until six or seven.
- */
-const LOOK_ALIKES: readonly string[] = [
-  // lowercase
-  'bdpq', 'gq', 'nu', 'mw', 'hn', 'nr', 'ijl', 'ft', 'ao', 'ad', 'ce', 'uvy', 'vw',
-  // capitals, as My Letter keeps apart
-  'bdpr', 'cgoq', 'ef', 'mnw', 'uvy', 'ijlt', 'kx',
-];
-
-/** Whether two letters look alike: they never share a Round when the Scope leaves another way. */
-export const lookAlike = (a: Letter, b: Letter): boolean => a !== b && LOOK_ALIKES.some((g) => g.includes(a) && g.includes(b));
 
 /** Sort: each lowercase letter into the Mailbox with its capital. Find: one Mailbox asks for its letter. */
 export type Way = 'sort' | 'find';

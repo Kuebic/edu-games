@@ -5,8 +5,6 @@
   --site-lip: #0000001a;
   --site-ring: #7a6cf0;
   --site-focus: #5a4bd1;
-  /* The Letter font (font.ts): Andika's letters, the same a and g on every phone. */
-  --letters: 'Mailbox Letters', sans-serif;
 }
 
 *,
@@ -42,21 +40,6 @@ body::before {
     radial-gradient(circle at 12% 10%, #ffe3cf 0 80px, transparent 81px),
     radial-gradient(circle at 90% 20%, #e4e0ff 0 64px, transparent 65px),
     linear-gradient(var(--cream), var(--cream-2));
-}
-
-/* ---------- Letters: one font, one size, one baseline ---------- */
-
-.letter {
-  font-family: var(--letters);
-  font-weight: 700;
-  font-size: 60px;
-  fill: var(--ink);
-}
-
-.baseline {
-  stroke: #c8d2e4;
-  stroke-width: 2.5;
-  stroke-linecap: round;
 }
 
 /* ---------- A letter's card: the Thing ---------- */
@@ -111,7 +94,8 @@ body::before {
   aspect-ratio: 1;
 }
 
-.mailbox .letter {
+/* The letters are the site's (letters.css), smaller on a plate. */
+.mailbox .site-letter {
   font-size: 34px;
 }
 

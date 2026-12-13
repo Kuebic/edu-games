@@ -1,4 +1,4 @@
-// Builds the Name clips: src/assets/names/<letter>.mp3, each letter's name, a to z, from one speaker:
+// Builds the name clips every Game shares (site ADR 0019): src/shared/assets/letters/names/<letter>.mp3, each letter's name, a to z, from one speaker:
 // tim.kahn's "The Alphabet" pack on Freesound (pack 4371), CC BY 4.0 (credits: docs/credits.md). Freesound
 // serves each sound's preview without a login; the preview is an MP3 of the original. Each is trimmed of
 // silence, levelled, faded, and starts with LEAD_MS of silence, as Tidy Up's Words are.
@@ -33,7 +33,7 @@ const LEAD_MS = 150;
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const rawDir = here('./raw/');
-const outDir = here('../src/assets/names/');
+const outDir = here('../../../src/shared/assets/letters/names/');
 const rawFile = (letter: string) => join(rawDir, `${letter}.mp3`);
 
 function ffmpeg(args: string[]): string {

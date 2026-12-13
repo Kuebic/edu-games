@@ -7,7 +7,7 @@
 import { askRounds, replay } from '@shared/sort';
 import type { App } from '../app';
 import { afterRound, findRounds, hintOf, type Letter } from '../letters';
-import { bump, delivered as deliveredTune, hushNames, pickUp, post, say } from '../sounds';
+import { bump, delivered as deliveredTune, hushNames, pickUp, post, prepareNames, say } from '../sounds';
 import { card, delivered, letterCard, mailbox, makeStage } from './stage';
 
 export function findScreen(app: App): () => void {
@@ -27,6 +27,7 @@ export function findScreen(app: App): () => void {
       box.el.classList.remove('has-mail');
       const round = nextRound();
       kinds = round.kinds;
+      prepareNames(kinds);
       return round;
     },
     asker: { el: box.el },

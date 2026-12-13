@@ -1,9 +1,9 @@
 import { startGame } from '@shared/shell';
 import { grownUpCorner } from '@shared/grownup';
-import type { PracticeView } from '@shared/practice';
+import { gameScreens } from '@shared/screens';
 import './style.css';
 import type { App } from './app';
-import { loadLetters } from './font';
+import { loadLetters } from '@shared/letters';
 import { loadProgress } from './progress';
 import { playScreen } from './screens/play';
 import { showStart } from './screens/practice';
@@ -12,16 +12,7 @@ import { showStart } from './screens/practice';
 const { root, storage } = startGame('mailbox');
 const progress = loadProgress(storage);
 void loadLetters();
-let cleanup: (() => void) | void;
-/** Practice while it's up, so the Grown-up Corner can redraw it. */
-let start: PracticeView | undefined;
-
-function show(screen: () => (() => void) | void): void {
-  cleanup?.();
-  start = undefined;
-  root.replaceChildren();
-  cleanup = screen();
-}
+const { show, redraw } = gameScreens(root);
 
 const corner = grownUpCorner(root, progress, {
   levels: false,
@@ -32,17 +23,13 @@ const corner = grownUpCorner(root, progress, {
     'Two letters make two mailboxes, three or more make three a Round, taking turns. Letters that look alike, like b and d, only share a Round when you pick nothing else. ' +
     'An Unlike or Tricky mailbox shows its lowercase letter faintly beside the capital at first. It fades after a Round with no mistakes on that letter and is gone after two; a mistake brings it back. ' +
     'The Game only ever says the letter’s name. Say it with your child, and after a Round look for the letter in a book together. Your picks are kept for next time.',
-  closed: () => start?.redraw(),
+  closed: redraw,
 });
 
 const app: App = {
   root,
   progress,
-  start: () =>
-    show(() => {
-      start = showStart(app);
-      return start.leave;
-    }),
+  start: () => show(() => showStart(app)),
   play: () => show(() => playScreen(app)),
   corner,
 };

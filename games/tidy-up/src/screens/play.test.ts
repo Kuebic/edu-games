@@ -3,6 +3,7 @@
 // where a finger lets go is tested as data in sorting.test.ts.
 import { gameStorage, memoryStorage } from '@shared/storage';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { membersIn } from '../kinds';
 import type { App } from '../app';
 import { loadProgress, type Save } from '../progress';
 import { IDLE_MS, playScreen } from './play';
@@ -50,27 +51,6 @@ describe('a Round', () => {
     vi.useRealTimers();
   });
 
-  it('puts two Bins out and a Thing on the Spot from a Pile of eight', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
-    expect(binLabels(a)).toEqual(['blue', 'red']);
-    expect(thing(a)).not.toBeNull();
-    expect(pile(a)).toBe(7);
-  });
-
-  it('takes a Thing into its own Bin, then serves the next', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
-    const { own } = sorts(a);
-    press(bin(a, own));
-    await vi.advanceTimersByTimeAsync(600);
-    expect(landed(a, own)).toBe(1);
-    expect(pile(a)).toBe(6);
-    expect(thing(a)).not.toBeNull();
-  });
-
   it('says a Bin’s Word every time the Bin is tapped, not only for the first Thing into it', async () => {
     const a = app();
     leave = playScreen(a);
@@ -111,14 +91,20 @@ describe('a Round', () => {
     await vi.advanceTimersByTimeAsync(500);
     const { own } = sorts(a);
     expect(bin(a, own).classList.contains('site-sort-glow')).toBe(false);
+    said.length = 0;
     await vi.advanceTimersByTimeAsync(IDLE_MS);
     expect(bin(a, own).classList.contains('site-sort-glow')).toBe(true);
+    expect(said).toEqual([]);
+    await vi.advanceTimersByTimeAsync(IDLE_MS);
+    expect(said).toEqual([own]);
   });
 
-  it('tidies when the Pile is empty, with a card for the grown-up and Next to a new Round', async () => {
+  it('sorts into Bins, tidies when the Pile is empty, shows a card, and deals Next', async () => {
     const a = app({ skin: 'trucks' });
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(500);
+    expect(binLabels(a)).toEqual(['blue', 'red']);
+    expect(pile(a)).toBe(7);
     for (let i = 0; i < 8; i++) {
       press(bin(a, sorts(a).own));
       await vi.advanceTimersByTimeAsync(600);
@@ -126,6 +112,8 @@ describe('a Round', () => {
     expect(a.root.querySelectorAll('.bin.tidy')).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(1400);
     expect(a.root.querySelector('.site-sort-look-for')!.textContent).toMatch(/^🔍 Find something (red|blue) at home!$/);
+    // Next waits a moment behind the card (NEXT_MS).
+    await vi.advanceTimersByTimeAsync(1000);
     a.root.querySelector<HTMLButtonElement>('.site-next')!.click();
     await vi.advanceTimersByTimeAsync(500);
     expect(a.root.querySelector('.site-sort-cheer')).toBeNull();
@@ -155,7 +143,6 @@ describe('a Kinds Round', () => {
 
   /** The Thing on the Spot's group: its crate's label, found through the Round's own words. */
   const crates = (a: App) => [...a.root.querySelectorAll<HTMLElement>('.bin.crate')];
-  const ownCrate = (a: App, group: string) => a.root.querySelector<HTMLElement>(`.bin.crate[aria-label="${group}"]`)!;
   const loaded = (a: App) => a.root.querySelectorAll('.crate .landed').length;
   const onSpot = (a: App) => thing(a)!.textContent!;
   /** Which crate the Thing on the Spot belongs in, by trying each: the right one takes it. */
@@ -182,25 +169,20 @@ describe('a Kinds Round', () => {
     expect(pile(a)).toBe(7);
   });
 
-  it('takes a Thing into its crate, and after two Misses puts it there by itself', async () => {
+  it('names the Thing and its group on a Miss, then helps after the second', async () => {
     const a = app({ topic: 'kinds', kinds: ['food-clothes'] });
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(2000);
-    const first = onSpot(a);
-    press(ownCrate(a, 'food'));
+    const name = thing(a)!.getAttribute('aria-label')!;
+    const food = membersIn('food', 'food-clothes').some((item) => item.name === name);
+    const [own, other] = food ? ['food', 'clothes'] : ['clothes', 'food'];
+    said.length = 0;
+    press(bin(a, other));
     await vi.advanceTimersByTimeAsync(700);
-    const wentIn = loaded(a) === 1;
-    if (!wentIn) {
-      // It was clothes: that was one Miss; a second puts it in by itself.
-      expect(onSpot(a)).toBe(first);
-      expect(ownCrate(a, 'clothes').classList.contains('site-sort-glow')).toBe(true);
-      press(ownCrate(a, 'food'));
-      await vi.advanceTimersByTimeAsync(1000);
-      expect(ownCrate(a, 'clothes').querySelectorAll('.landed')).toHaveLength(1);
-    } else {
-      expect(ownCrate(a, 'food').querySelectorAll('.landed')).toHaveLength(1);
-    }
-    expect(pile(a)).toBe(6);
+    expect(said).toEqual([name, own]);
+    press(bin(a, other));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(landed(a, own)).toBe(1);
   });
 
   it('tidies when the Pile is empty, with something to look for', async () => {

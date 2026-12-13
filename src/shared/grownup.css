@@ -129,6 +129,32 @@
   display: contents;
 }
 
+.site-save-warning {
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.site-retry {
+  display: block;
+  min-height: 44px;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.site-corner-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: #4b5563;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 .site-corner-note {
   margin: 4px 0;
   font-size: 14px;

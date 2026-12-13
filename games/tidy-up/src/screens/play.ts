@@ -7,7 +7,7 @@
 import { playStage, replay, sortRounds, wait, type BinView } from '@shared/sort';
 import type { App } from '../app';
 import { h } from '../dom';
-import { bump, drop, hushWords, pickUp, tidy, word } from '../sounds';
+import { bump, drop, hushWords, pickUp, prepareWords, tidy, word } from '../sounds';
 import { PAINT, isColour, lookFor, rounds, type Colour, type Shape, type Sort, type SortTopic, type Thing } from '../sorting';
 import { kindsScreen } from './kinds';
 import { blockSvg, boxSvg, bucketSvg, patterned, shapeSvg, truckSvg } from './icons';
@@ -59,7 +59,11 @@ function sortScreen(app: App, topic: SortTopic): () => void {
   const say = (sort: Sort) => void word(sort)?.();
 
   return sortRounds<Thing, Sort>(s, {
-    next: nextRound,
+    next() {
+      const round = nextRound();
+      prepareWords(round.bins);
+      return round;
+    },
     binOf: (thing) => thing.sort,
     bin(sort): BinView {
       const art =

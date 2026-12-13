@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="26" fill="#ffe9d6"/>
+  <g transform="rotate(-6 46 62)">
+    <rect x="14" y="32" width="64" height="60" rx="14" fill="#f2743a" stroke="#c9531f" stroke-width="3"/>
+    <text x="46" y="76" text-anchor="middle" font-family="Andika, 'Nunito', ui-rounded, 'Arial Rounded MT Bold', sans-serif" font-weight="700" font-size="38" fill="#fff">sh</text>
+  </g>
+  <g fill="none" stroke="#2b3445" stroke-width="5" stroke-linecap="round">
+    <path d="M88 50q7 12 0 24"/>
+    <path d="M97 41q13 21 0 42"/>
+  </g>
+</svg>

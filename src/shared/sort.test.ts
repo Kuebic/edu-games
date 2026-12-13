@@ -166,6 +166,10 @@ describe('the sorting screen', () => {
     }
     expect(log).toContain('finish');
     expect(root.querySelector('.site-sort-look-for')!.textContent).toBe('🔍 Find a and b');
+    // Next waits a moment behind the card, so it's read before a finger moves on.
+    expect(root.querySelector<HTMLButtonElement>('.site-sort-cheer .site-next')!.disabled).toBe(true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(root.querySelector<HTMLButtonElement>('.site-sort-cheer .site-next')!.disabled).toBe(false);
     root.querySelector<HTMLButtonElement>('.site-sort-cheer .site-next')!.click();
     await vi.advanceTimersByTimeAsync(500);
     expect(root.querySelector('.site-sort-cheer')).toBeNull();
@@ -182,6 +186,25 @@ describe('the sorting screen', () => {
     expect(log.filter((l) => l.startsWith('landed'))).toEqual([]);
     root.querySelector<HTMLButtonElement>('[aria-label="Back"]')!.click();
     expect(back).toHaveBeenCalled();
+  });
+});
+
+describe('a sorting Game that holds its glow back', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('lights the Thing’s own Bin only from the nudge it names', async () => {
+    const root = document.createElement('div');
+    const log: string[] = [];
+    const s = playStage(root, { back: () => {}, tools: [], confetti: { colours: ['red'] } });
+    const leave = sortRounds(s, { ...game(log), glowFrom: 3 });
+    const lit = () => root.querySelector('.site-sort-bin[aria-label="a"]')!.classList.contains('site-sort-glow');
+    await vi.advanceTimersByTimeAsync(500 + 2 * IDLE_MS);
+    expect(log.filter((l) => l.startsWith('nudged'))).toEqual(['nudged a 1', 'nudged a 2']);
+    expect(lit()).toBe(false);
+    await vi.advanceTimersByTimeAsync(IDLE_MS);
+    expect(lit()).toBe(true);
+    leave();
   });
 });
 
@@ -234,6 +257,24 @@ describe('the asking screen', () => {
     expect(root.querySelectorAll('.site-sort-thing')).toHaveLength(2);
     expect(root.querySelector('.site-sort-asker')).not.toBeNull();
     expect(log).toEqual(['ask a']);
+  });
+
+  it('lets a Game open the Round before the first Ask, with the Things on the table', async () => {
+    leave();
+    root = document.createElement('div');
+    log = [];
+    const s = playStage(root, { back: () => {}, tools: [], confetti: { colours: ['red'] } });
+    leave = askRounds(s, {
+      ...asking(log),
+      async opening(things) {
+        log.push(`open ${[...things.keys()].join('')}`);
+        await new Promise((r) => setTimeout(r, 1000));
+      },
+    });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(log).toEqual(['open ab']);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(log).toEqual(['open ab', 'ask a']);
   });
 
   it('takes the Thing asked for, then asks for the next', async () => {

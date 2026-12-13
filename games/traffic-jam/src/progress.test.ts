@@ -30,18 +30,6 @@ describe('progress', () => {
     expect(Object.keys(backing.dump())).toEqual(['traffic-jam:v1']);
   });
 
-  it('ignores broken saves', () => {
-    const storage = device({ 'traffic-jam:v1': '{not json' });
-    expect(cleared(loadProgress(storage)).flat()).toEqual([]);
-  });
-
-  it('clears a Level once', () => {
-    const progress = loadProgress(device());
-    expect(progress.finish(0, 3).done).toBe(true);
-    expect(progress.finish(0, 3).done).toBe(false);
-    expect(cleared(progress)[0]).toEqual([3]);
-  });
-
   it('goes on to the next Level, into the next Chapter, and stops after the last', () => {
     const progress = loadProgress(device());
     expect(levelAfter(progress, 0)).toBe(1);

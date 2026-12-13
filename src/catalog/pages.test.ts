@@ -5,7 +5,7 @@
 // Extra tags are fine; only a second copy of a required tag, or a manifest, fails.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { discoverGames } from './discover.ts';
 
 const root = new URL('../../', import.meta.url);
@@ -50,60 +50,49 @@ const pages = [
   })),
 ];
 
-// A copied page keeps the old Game's description, and nothing else would notice.
-it('every page has its own description', () => {
-  const seen = new Map<string | undefined, string>();
-  for (const { file } of pages) {
-    const [description] = readPage(readFileSync(new URL(file, root), 'utf8')).meta('description');
-    expect(seen.get(description), `${file} has the same description as`).toBeUndefined();
-    seen.set(description, file);
+const loadedPages = pages.map((p) => {
+  const html = readFileSync(new URL(p.file, root), 'utf8');
+  return { ...p, html, page: readPage(html) };
+});
+
+it('each page has its own title, description and theme colour', () => {
+  const seen = new Map<string, string>();
+  for (const { file, name, page } of loadedPages) {
+    expect.soft(page.title, file).toBe(name);
+    expect.soft(page.meta('apple-mobile-web-app-title'), file).toEqual([name]);
+    expect.soft(page.meta('theme-color'), file).toEqual([expect.stringMatching(/^#[0-9a-f]{6}$/)]);
+    const descriptions = page.meta('description');
+    expect.soft(descriptions, file).toEqual([expect.stringMatching(/\S{3}/)]);
+    const [description] = descriptions;
+    if (description) {
+      expect.soft(seen.get(description), `${file}: duplicate description`).toBeUndefined();
+      seen.set(description, file);
+    }
   }
 });
 
-describe.each(pages)('$file', ({ file, name, icon, script, slug }) => {
-  const html = readFileSync(new URL(file, root), 'utf8');
-  const page = readPage(html);
+it('every page has the site head and its own entry script, leaving the manifest to the build', () => {
+  for (const { file, page, script } of loadedPages) {
+    expect.soft(page.lang, file).toBe('en');
+    expect.soft(page.charset, file).toBe(true);
+    expect.soft(page.meta('viewport'), file).toEqual([VIEWPORT]);
+    expect.soft(page.meta('apple-mobile-web-app-capable'), file).toEqual(['yes']);
+    expect.soft(page.link('manifest'), file).toEqual([]);
+    expect.soft(page.scripts, file).toEqual([script]);
+    expect.soft(page.hasApp, file).toBe(true);
+  }
+});
 
-  it('is English UTF-8 with the site viewport', () => {
-    expect(page.lang).toBe('en');
-    expect(page.charset).toBe(true);
-    expect(page.meta('viewport')).toEqual([VIEWPORT]);
-  });
-
-  it('is titled with its name, for the tab and the home screen', () => {
-    expect(page.title).toBe(name);
-    expect(page.meta('apple-mobile-web-app-title')).toEqual([name]);
-    expect(page.meta('apple-mobile-web-app-capable')).toEqual(['yes']);
-  });
-
-  it('has one description and one theme colour', () => {
-    expect(page.meta('description')).toEqual([expect.stringMatching(/\S{3}/)]);
-    expect(page.meta('theme-color')).toEqual([expect.stringMatching(/^#[0-9a-f]{6}$/)]);
-  });
-
-  it('uses its Tile picture as the favicon, and a touch icon that exists', () => {
-    expect(page.link('icon')).toEqual([icon]);
-    const touchIcons = page.link('apple-touch-icon');
-    expect(touchIcons).toHaveLength(1);
-    expect(existsSync(fileFor(touchIcons[0]!, slug)), touchIcons[0]).toBe(true);
-  });
-
-  // Anything else a Game uses is imported from src/assets/ (ADR 0005).
-  it('links only its own public files and site files', () => {
+// Anything else a Game uses is imported from src/assets/ (ADR 0005).
+it('pages link their own icons and only published files', () => {
+  for (const { file, page, html, icon, slug, script } of loadedPages) {
+    expect.soft(page.link('icon'), file).toEqual([icon]);
+    expect.soft(page.link('apple-touch-icon'), file).toEqual([expect.stringMatching(/^\//)]);
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url === script) continue;
       const own = !!slug && url!.startsWith(`/${slug}/`);
       const site = /^\/[^/]+$/.test(url!);
-      expect((own || site) && existsSync(fileFor(url!, slug)), url).toBe(true);
+      expect.soft((own || site) && existsSync(fileFor(url!, slug)), `${file}: ${url}`).toBe(true);
     }
-  });
-
-  it('leaves the manifest to the site-wide app (ADR 0002)', () => {
-    expect(page.link('manifest')).toEqual([]);
-  });
-
-  it('loads its own code into #app', () => {
-    expect(page.scripts).toEqual([script]);
-    expect(page.hasApp).toBe(true);
-  });
+  }
 });

@@ -16,7 +16,7 @@ npm run game mailbox font           # cut the Letter font from Andika again (nee
 npm run build                       # whole site, into dist/
 ```
 
-The page is `index.html`; its icons are in `public/`, served at `/mailbox/`. The Name clips are in `src/assets/names/` and the Letter font in `src/assets/font/`, credited in [docs/credits.md](./docs/credits.md). Every other noise is a note.
+The page is `index.html`; its icons are in `public/`, served at `/mailbox/`. The Name clips and the Letter font are the site's (`src/shared/letters.ts`, site ADR 0019), made by the two tasks above and credited in [docs/credits.md](./docs/credits.md). Every other noise is a note.
 
 ## For grown-ups
 

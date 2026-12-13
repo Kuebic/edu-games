@@ -9,3 +9,5 @@ Amends 0008. Some learning isn't a path. Knowing which letter an apple starts wi
 Amended by 0015: a Topic may have Skin chips, drawn by `src/shared/skins.ts` as on the Group list.
 
 Amended: a Topic may set `fewest`, the items its Scope needs before Play will go, 1 if left out. Tidy Up sorts into two Bins at least, so its Topics need two.
+
+Amended: a Topic may have Rungs, how hard it plays, as a row of chips under its Ways with the one it's on lit. A grown-up taps one to start there, and the Game may climb or come down by itself and saves where it is. Missing Letters has six, from one missing letter to all of them; Sound Out's Words has three. The row may have a `title`, a few small words over it saying what the chips count ("Letters missing"), since "1 2 3 4+ ½ all" alone says little; it's left off the shortest phones.

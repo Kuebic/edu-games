@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 describe('a Board', () => {
-  it('deals six Cards in two hidden groups under two empty Frames, each Card named for a screen reader', async () => {
+  it('deals six named Cards in two groups under empty Frames, and lifts/drops on tap', async () => {
     const a = app();
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(100);
@@ -50,12 +50,6 @@ describe('a Board', () => {
     expect(new Set(cards(a).map(groupOf)).size).toBe(2);
     for (const c of cards(a)) expect(c.getAttribute('aria-label')).toBeTruthy();
     for (const f of frames(a)) expect(f.classList.contains('full')).toBe(false);
-  });
-
-  it('lifts a tapped Card, puts it down on a second tap', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(100);
     const [first] = cards(a);
     press(first!);
     expect(first!.getAttribute('aria-pressed')).toBe('true');
@@ -96,7 +90,7 @@ describe('a Board', () => {
     expect(frames(a)[0]!.classList.contains('full')).toBe(true);
   });
 
-  it('shows Show Me only after a Miss, and it gathers the lead’s group and goes away', async () => {
+  it('shows Show Me only after a Miss, hides it when the lead is dropped, and gathers the lead’s group', async () => {
     const a = app();
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(100);
@@ -106,23 +100,18 @@ describe('a Board', () => {
     expect(showMe(a).hidden).toBe(true);
     press(other);
     expect(showMe(a).hidden).toBe(false);
+    // Putting the lead down hides Show Me.
+    press(own[0]!);
+    expect(showMe(a).hidden).toBe(true);
+    press(own[0]!);
+    press(other);
+    expect(showMe(a).hidden).toBe(false);
     press(showMe(a));
     expect(showMe(a).hidden).toBe(true);
     await vi.advanceTimersByTimeAsync(2000);
     expect(frames(a)[0]!.classList.contains('full')).toBe(true);
     expect(frames(a)[0]!.dataset.group).toBe(groupOf(own[0]!));
     for (const c of own) expect(c.classList.contains('gone')).toBe(true);
-    expect(showMe(a).hidden).toBe(true);
-  });
-
-  it('takes Show Me away when the lead is put down', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(100);
-    const { own, other } = split(a);
-    press(own[0]!);
-    press(other);
-    press(own[0]!);
     expect(showMe(a).hidden).toBe(true);
   });
 

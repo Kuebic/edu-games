@@ -38,27 +38,6 @@ describe('Sort', () => {
   const purse = (a: App) => a.root.querySelectorAll('.site-sort-pile .piece').length;
   const other = (money: string) => (money === 'penny' ? 'quarter' : 'penny');
 
-  it('puts a Bank out for the penny and the quarter, each with its picture, and a piece on the Spot', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
-    expect([...a.root.querySelectorAll('.pig')].map((p) => p.getAttribute('aria-label')).sort()).toEqual(['penny', 'quarter']);
-    expect(bank(a, 'penny').querySelector('.tag')).not.toBeNull();
-    expect(['penny', 'quarter']).toContain(onSpot(a));
-    expect(purse(a)).toBe(7);
-  });
-
-  it('takes a piece into its own Bank, where it shows through, then serves the next', async () => {
-    const a = app();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
-    const money = onSpot(a);
-    press(bank(a, money));
-    await vi.advanceTimersByTimeAsync(700);
-    expect(inBelly(a, money)).toBe(1);
-    expect(purse(a)).toBe(6);
-  });
-
   it('sends a piece back after a Miss, and into its own Bank by itself after two', async () => {
     const a = app();
     leave = playScreen(a);
@@ -74,16 +53,28 @@ describe('Sort', () => {
     expect(inBelly(a, other(money))).toBe(0);
   });
 
-  it('ends when the Purse is empty, with a card for the grown-up, and Next deals again', async () => {
+  it('sorts coins into their Banks, shows them in the belly, cheers with a card, and deals Next', async () => {
     const a = app();
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(500);
-    for (let i = 0; i < 8; i++) {
+    expect([...a.root.querySelectorAll('.pig')].map((p) => p.getAttribute('aria-label')).sort()).toEqual(['penny', 'quarter']);
+    expect(bank(a, 'penny').querySelector('.tag')).not.toBeNull();
+    expect(purse(a)).toBe(7);
+
+    const first = onSpot(a);
+    press(bank(a, first));
+    await vi.advanceTimersByTimeAsync(700);
+    expect(inBelly(a, first)).toBe(1);
+    expect(purse(a)).toBe(6);
+
+    for (let i = 1; i < 8; i++) {
       press(bank(a, onSpot(a)));
       await vi.advanceTimersByTimeAsync(700);
     }
     await vi.advanceTimersByTimeAsync(1500);
     expect(cheer(a)?.textContent).toMatch(/Find a (penny|quarter) with a grown-up!/);
+    // Next waits a moment behind the card (NEXT_MS).
+    await vi.advanceTimersByTimeAsync(1000);
     (cheer(a)!.querySelector('.site-next') as HTMLElement).click();
     await vi.advanceTimersByTimeAsync(500);
     expect(purse(a)).toBe(7);
@@ -96,40 +87,24 @@ describe('Find', () => {
   const inBelly = (a: App) => a.root.querySelectorAll('.pig .in-belly').length;
   const find = () => app({ way: 'find' });
 
-  it('lays one of each kind on the table and asks for one, with its picture when there is no sound', async () => {
+  it('lays coins out, asks with the pig’s picture bubble when silent, and re-asks with it on a Miss', async () => {
     const a = find();
     leave = playScreen(a);
     await vi.advanceTimersByTimeAsync(500);
     expect([...a.root.querySelectorAll('.site-sort-stage > .piece')].map((p) => (p as HTMLElement).dataset.money).sort()).toEqual(['penny', 'quarter']);
-    expect(['penny', 'quarter']).toContain(wanted(a));
-    expect(a.root.querySelector('.bubble.up img')).not.toBeNull();
-  });
-
-  it('takes the coin asked for into the pig, then asks again', async () => {
-    const a = find();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
-    press(coin(a, wanted(a)!));
-    await vi.advanceTimersByTimeAsync(1700);
-    expect(inBelly(a)).toBe(1);
-    expect(a.root.querySelector('.bubble.up')).not.toBeNull();
-  });
-
-  it('asks for the same coin again after a Miss, and lights it and puts it in by itself after two', async () => {
-    const a = find();
-    leave = playScreen(a);
-    await vi.advanceTimersByTimeAsync(500);
     const right = wanted(a)!;
     const wrong = right === 'penny' ? 'quarter' : 'penny';
     const bubble = a.root.querySelector('.bubble')!;
+    expect(bubble.classList.contains('up')).toBe(true);
+    expect(bubble.querySelector('img')!.getAttribute('src')).toBe(coin(a, right).querySelector('img')!.getAttribute('src'));
+
     bubble.classList.remove('asking');
     press(coin(a, wrong));
     await vi.advanceTimersByTimeAsync(500);
     expect(wanted(a)).toBe(right);
     expect(bubble.classList.contains('asking')).toBe(true);
-    expect(bubble.querySelector('img')!.getAttribute('src')).toBe(coin(a, right).querySelector('img')!.getAttribute('src'));
-    expect(coin(a, right).classList.contains('site-sort-glow')).toBe(false);
     expect(inBelly(a)).toBe(0);
+
     press(coin(a, wrong));
     await vi.advanceTimersByTimeAsync(500);
     expect(coin(a, right).classList.contains('site-sort-glow')).toBe(true);

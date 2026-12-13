@@ -214,6 +214,44 @@
   height: 64px;
 }
 
+/* A card whose picture can be heard again: a button, with a speaker at its corner. */
+button.site-sort-card-art {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.site-sort-card-hear::after,
+.site-hear::after {
+  content: '🔊';
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 0 #0000001f;
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Next waits a moment behind the card. */
+.site-sort-cheer .site-next {
+  transition:
+    opacity 220ms ease-out,
+    scale 220ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.site-sort-cheer .site-next.site-sort-wait {
+  opacity: 0;
+  scale: 0.6;
+}
+
 .site-sort-look-for {
   margin: 0;
   font-size: 1.15rem;

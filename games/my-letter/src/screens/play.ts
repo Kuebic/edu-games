@@ -44,7 +44,9 @@ export function playScreen(app: App, group: number, level: number): () => void {
   const asked = spelling ? [...nameCapitals(name)] : finds.map((f) => f.letter);
   /** The Find being played, for the ask a tap on the prompt says again. */
   let current = 0;
-  const line = (i: number) => (spelling ? spellAsk(name, i) : ask(asked[i]!));
+  for (const letter of new Set(asked)) void letterSound(letter)?.preload();
+  // The Name and family words are only for an explicitly on-device voice.
+  const sayLine = (i: number) => say(ask(asked[i]!), spelling ? { localText: spellAsk(name, i) } : undefined);
 
   /**
    * The ask for the Find being played. A Find starts with the Voice's line alone; a tap on the prompt adds
@@ -53,13 +55,15 @@ export function playScreen(app: App, group: number, level: number): () => void {
    */
   async function sayAsk(sound: boolean, still = () => alive): Promise<void> {
     const clip = letterSound(asked[current]!);
-    await say(line(current));
-    if (sound && still() && clip?.ready()) await clip();
+    await sayLine(current);
+    if (sound && still()) await clip?.();
   }
 
   /** A find's line: "S says" and its Letter sound, or its name alone where no clip will be heard (ADR 0001). */
   async function sayFound(letter: string, still = () => alive): Promise<void> {
     const letterClip = letterSound(letter);
+    if (letterClip && !letterClip.ready()) await letterClip.preload();
+    if (!still()) return;
     if (letterClip?.ready()) {
       await say(saysLine(letter));
       if (!still()) return;
@@ -189,7 +193,7 @@ export function playScreen(app: App, group: number, level: number): () => void {
     choicesEl.style.setProperty('--row', String(tiles.length > 5 ? Math.ceil(tiles.length / 2) : tiles.length));
     choicesEl.replaceChildren(...tiles);
     nameLine?.now(0);
-    void say(line(0));
+    void sayLine(0);
 
     async function tapTile(b: HTMLElement, c: string): Promise<void> {
       if (!alive || current >= asked.length || used.has(b)) return;
@@ -270,6 +274,6 @@ export function playScreen(app: App, group: number, level: number): () => void {
 
   return () => {
     alive = false;
-    hush();
+    cut();
   };
 }

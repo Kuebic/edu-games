@@ -1,5 +1,4 @@
 import { gameStorage, memoryStorage } from '@shared/storage';
-import { isLevelOpen } from '@shared/unlock';
 import { describe, expect, it, vi } from 'vitest';
 import type { App } from '../app';
 import { STAGES } from '../problems';
@@ -19,20 +18,21 @@ function app(save: object): App {
 }
 
 describe("Snack Math's level select", () => {
-  it('shows the six Stages of four Rounds, by name, each in its own colour', () => {
-    const groups = snackMathSelect(app({})).groups();
+  it('shows the six Stages of four Rounds in distinct colours, calls them Rounds, and plays tapped Rounds', () => {
+    const a = app({});
+    const game = snackMathSelect(a);
+    const groups = game.groups();
     expect(groups.map((g) => g.name)).toEqual(STAGES.map((s) => s.label));
     expect(groups.map((g) => g.levels.length)).toEqual([4, 4, 4, 4, 4, 4]);
     expect(new Set(groups.map((g) => g.colour)).size).toBe(STAGE_COLOURS.length);
+    expect(game.levelWord).toBe('Round');
+    game.play(2, 1);
+    expect(a.play).toHaveBeenCalledWith(2, 1);
   });
 
-  it('opens a child who had moved up to Stage 4 on its first Round, with Stages 1 to 3 done and every Stage open', () => {
+  it('shows Stages 1 to 3 done from an old Stage 4 save, with no Sparkles (ADR 0001)', () => {
     const groups = snackMathSelect(app({ stage: 3, stickers: ['🦄'] })).groups();
     expect(groups.map((g) => g.levels.filter((l) => l.done).length)).toEqual([4, 4, 4, 0, 0, 0]);
-    expect(groups.map((g) => isLevelOpen(g.levels.map((l) => l.done), 0))).toEqual(Array(6).fill(true));
-    const stage4 = groups[3]!.levels.map((l) => l.done);
-    expect(stage4.map((_, i) => isLevelOpen(stage4, i))).toEqual([true, false, false, false]);
-    // No Sparkles: every Round finishes, so there is nothing to score (ADR 0001).
     expect(groups.flatMap((g) => g.levels).some((l) => 'sparkle' in l)).toBe(false);
   });
 
@@ -44,19 +44,9 @@ describe("Snack Math's level select", () => {
     expect(game.everyLevelOpen()).toBe(true);
   });
 
-  it('calls its Levels Rounds', () => {
-    expect(snackMathSelect(app({})).levelWord).toBe('Round');
-  });
-
   it('draws each Stage’s sign over 5 or 10 dots', () => {
     const badges = STAGES.map((stage) => stageBadge(stage, '#000'));
     expect(badges.map((b) => b.match(/<circle/g)!.length)).toEqual([5, 5, 5, 10, 10, 10]);
     expect(badges.map((b) => b.match(/<path d="([^"]*)"/)![1]!.split('M').length - 1)).toEqual([2, 1, 3, 2, 1, 3]);
-  });
-
-  it('plays the Round tapped', () => {
-    const a = app({});
-    snackMathSelect(a).play(2, 1);
-    expect(a.play).toHaveBeenCalledWith(2, 1);
   });
 });

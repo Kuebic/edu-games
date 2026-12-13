@@ -4,31 +4,42 @@ import { isSolved, step } from './game/rules';
 import { analyse, needsTrick } from './game/solver';
 import { CHAPTERS, MAX_BOARD } from './levels';
 
-describe.each(CHAPTERS.map((chapter, i) => [i + 1, chapter] as const))('chapter %i', (_, chapter) => {
-  it.each(chapter.levels.map((text, i) => [i + 1, text] as const))('level %i', (_, text) => {
-    const level = parseLevel(text);
-    const analysis = analyse(level);
+describe('chapters', () => {
+  it.each(CHAPTERS.map((chapter, i) => [i + 1, chapter] as const))('chapter %i levels are valid and solvable', (_, chapter) => {
+    const problems: string[] = [];
+    chapter.levels.forEach((text, i) => {
+      const tag = `level ${i + 1}`;
+      const level = parseLevel(text);
+      const analysis = analyse(level);
 
-    expect(level.width).toBeLessThanOrEqual(MAX_BOARD);
-    expect(level.height).toBeLessThanOrEqual(MAX_BOARD);
-    expect(level.start.boxes).toHaveLength(chapter.boxes);
-    expect(isSolved(level, level.start)).toBe(false);
-    expect(analysis.solvable).toBe(true);
-    expect(analysis.minPushes).toBeGreaterThanOrEqual(chapter.minPushes);
-    expect(analysis.minPushes).toBeLessThanOrEqual(chapter.maxPushes);
-    expect(analysis.forgiving).toBe(chapter.forgiving === true);
-    if (chapter.trick) expect(needsTrick(level)).toBe(true);
+      if (level.width > MAX_BOARD || level.height > MAX_BOARD) problems.push(`${tag}: exceeds ${MAX_BOARD}x${MAX_BOARD}`);
+      if (level.start.boxes.length !== chapter.boxes) problems.push(`${tag}: expected ${chapter.boxes} boxes, got ${level.start.boxes.length}`);
+      if (isSolved(level, level.start)) problems.push(`${tag}: starts already solved`);
+      if (!analysis.solvable) {
+        problems.push(`${tag}: unsolvable`);
+        return;
+      }
+      if (analysis.minPushes < chapter.minPushes || analysis.minPushes > chapter.maxPushes) {
+        problems.push(`${tag}: minPushes ${analysis.minPushes} outside ${chapter.minPushes}..${chapter.maxPushes}`);
+      }
+      if (analysis.forgiving !== (chapter.forgiving === true)) problems.push(`${tag}: forgiving mismatch`);
+      if (chapter.trick && !needsTrick(level)) problems.push(`${tag}: does not need a trick`);
 
-    let position = level.start;
-    const pushes = new Set<string>();
-    for (const dir of analysis.solution) {
-      const result = step(level, position, dir);
-      if (result.kind === 'blocked') throw new Error(`solution blocked at ${dir}`);
-      if (result.kind === 'push') pushes.add(dir);
-      position = result.position;
-    }
-    expect(isSolved(level, position)).toBe(true);
-    if (chapter.straight) expect(pushes.size).toBe(1);
+      let position = level.start;
+      const pushes = new Set<string>();
+      for (const dir of analysis.solution) {
+        const result = step(level, position, dir);
+        if (result.kind === 'blocked') {
+          problems.push(`${tag}: solution blocked at ${dir}`);
+          return;
+        }
+        if (result.kind === 'push') pushes.add(dir);
+        position = result.position;
+      }
+      if (!isSolved(level, position)) problems.push(`${tag}: solution does not solve level`);
+      if (chapter.straight && pushes.size !== 1) problems.push(`${tag}: straight chapter used ${pushes.size} push directions`);
+    });
+    expect(problems).toEqual([]);
   });
 });
 

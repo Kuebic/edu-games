@@ -1,12 +1,12 @@
 // Tidy Up's noises on the site's Sound: the site's Word clips and little notes. No Voice: every word the
 // child needs is a clip (docs/spec.md). The cheer is the site's.
 
-import { hushWords, word } from '@shared/kinds';
+import { hushWords, prepareWords, word } from '@shared/kinds';
 import { note } from '@shared/sound';
 import type { Skin } from './skins';
 
 // The Words are the site's (@shared/kinds, site ADR 0018): a color, a shape, a group or a Thing's name.
-export { hushWords, word };
+export { hushWords, prepareWords, word };
 
 const tone = (from: number, at: number, length: number, wave: OscillatorType = 'sine', volume = 0.2, to?: number) =>
   note({ from, to, at, length, wave, volume });

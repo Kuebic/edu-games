@@ -18,6 +18,7 @@ export function sortScreen(app: App): () => void {
   const leave = sortScreenRounds<Money, Money>(s, {
     next() {
       const { banks, purse } = nextRound();
+      for (const money of banks) void word(money)?.preload();
       return { bins: banks, pile: purse };
     },
     binOf: (money) => money,

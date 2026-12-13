@@ -1,0 +1,188 @@
+:root {
+  --cream: #fff6ea;
+  --cream-2: #fdebd3;
+  --ink: #2b3445;
+  --site-lip: #0000001a;
+  --site-ring: #7a6cf0;
+  --site-focus: #5a4bd1;
+  /* The Topic's colour on the play screen: ABC violet, abc teal. */
+  --topic: #7a6cf0;
+  --topic-soft: #efeaff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  touch-action: none;
+}
+
+#app {
+  height: 100%;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 10%, #ffe3cf 0 80px, transparent 81px),
+    radial-gradient(circle at 90% 20%, #e4e0ff 0 64px, transparent 65px),
+    linear-gradient(var(--cream), var(--cream-2));
+}
+
+.case-lower {
+  --topic: #1f9e8f;
+  --topic-soft: #dff5f1;
+}
+
+/* ---------- A letter's face: in a Slot, on a Tile, on a key ---------- */
+
+.face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.face svg {
+  pointer-events: none;
+}
+
+/* A letter fills more of its square than it does a Mailbox card: there's nothing else in it. */
+.face .site-letter {
+  font-size: 68px;
+}
+
+.face .site-baseline {
+  display: none;
+}
+
+/* A letter that was there from the start: a white card. */
+.site-fill-slot:not(.site-fill-gap) {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 2px #e3e8f2,
+    0 3px 0 #00000014;
+}
+
+/* A letter the child put in: the Topic's colour, so she sees what she did. */
+.site-fill-slot.site-fill-filled {
+  background: var(--topic);
+  box-shadow: 0 3px 0 #0000001f;
+}
+
+.site-fill-slot.site-fill-filled .site-letter {
+  fill: #fff;
+}
+
+/* The rows are full: each letter hops in turn, left to right, as its note plays. */
+.site-fill-slot.read {
+  animation: read 420ms ease-out var(--read, 0ms) backwards;
+}
+
+/* ---------- The Tray ---------- */
+
+.site-fill-tile .site-letter {
+  fill: var(--ink);
+}
+
+/* Keys: a keyboard's worth of room, and keys a little flatter than Tiles. */
+.way-keys .site-fill-tile {
+  border-radius: 16%;
+}
+
+.way-keys .site-fill-tile:not(.site-fill-off) {
+  background: var(--topic-soft);
+  box-shadow:
+    inset 0 0 0 2.5px var(--topic),
+    0 4px 0 #0000001f;
+}
+
+/* ---------- The Rung, for a grown-up's eye ---------- */
+
+.rung-dots {
+  justify-self: center;
+  display: flex;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+
+.rung-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #00000021;
+}
+
+.rung-dots i.on {
+  background: var(--topic);
+}
+
+/* It moved: the dots swell once. */
+.rung-dots.moved {
+  animation: moved 900ms ease-in-out;
+}
+
+/* ---------- The end of a Round ---------- */
+
+.card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18%;
+  background: var(--topic);
+}
+
+.card-art .site-letter {
+  fill: #fff;
+  font-size: 68px;
+}
+
+.card-art .site-baseline {
+  display: none;
+}
+
+/* Two things on the card, the letter and the empty place beside it, so each is smaller. */
+.card-art .site-letter {
+  font-size: 50px;
+}
+
+.card-art .card-gap {
+  fill: #ffffff2e;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-dasharray: 7 6;
+}
+
+@keyframes moved {
+  30%, 70% { scale: 1.5; background: #fff; }
+}
+
+@keyframes read {
+  40% { translate: 0 -22%; scale: 1.12; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

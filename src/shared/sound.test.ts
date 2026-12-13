@@ -142,38 +142,87 @@ describe('the Sound', () => {
   });
 
   describe('a clip', () => {
-    it('registered before the first touch is fetched and decoded on it, then plays', async () => {
+    it('decodes only the requested clip and shares its first load with plays, even across handles', async () => {
       const { sound, nodes } = soundOver();
       const tap = sound.clip('tap.ogg');
-      expect(fakeFetch).not.toHaveBeenCalled();
+      await tap(); // Before a gesture: silence.
       sound.unlockAudio();
-      expect(fakeFetch).toHaveBeenCalledWith('tap.ogg');
-      tap();
-      expect(nodes('source')).toEqual([]);
-      await settle();
-      tap();
+      for (let i = 0; i < 120; i++) sound.clip(`word-${i}.mp3`);
+      expect(fakeFetch).not.toHaveBeenCalled();
+
+      const prepared = tap.preload();
+      const ended = vi.fn();
+      const play = sound.clip('tap.ogg')().then(ended);
+      expect(tap.ready()).toBe(false);
+      await prepared;
+      expect(fakeFetch).toHaveBeenCalledOnce();
       expect(nodes('source')).toHaveLength(1);
-      expect(nodes('source')[0]!.buffer).toEqual({ decoded: 'tap.ogg', duration: 0.5 });
-      expect(nodes('source')[0]!.start).toHaveBeenCalledOnce();
+      const source = nodes('source')[0]!;
+      expect(source.buffer).toEqual({ decoded: 'tap.ogg', duration: 0.5 });
+      expect(source.start).toHaveBeenCalledOnce();
+      expect(ended).not.toHaveBeenCalled();
+      source.onended!();
+      await play;
+      expect(ended).toHaveBeenCalledOnce();
     });
 
-    it('says when it has played: when it ends, or at once when it is silent', async () => {
+    it('evicts the least recently used buffers without cutting off a playing clip', async () => {
       const { sound, nodes } = soundOver();
-      const s = sound.clip('s.ogg');
-      let ended = false;
-      void s().then(() => (ended = true));
-      await settle();
-      // Silent before the first touch.
-      expect(ended).toBe(true);
       sound.unlockAudio();
-      await settle();
-      ended = false;
-      void s().then(() => (ended = true));
-      await settle();
-      expect(ended).toBe(false);
-      nodes('source')[0]!.onended!();
-      await settle();
-      expect(ended).toBe(true);
+      const first = sound.clip('first.mp3');
+      const second = sound.clip('second.mp3');
+      await first.preload();
+      await second.preload();
+      for (let i = 0; i < 30; i++) await sound.clip(`${i}.mp3`).preload();
+      const play = first();
+      await sound.clip('more.mp3').preload();
+      expect(first.ready()).toBe(true);
+      expect(second.ready()).toBe(false);
+      for (let i = 0; i < 32; i++) await sound.clip(`extra-${i}.mp3`).preload();
+      expect(first.ready()).toBe(false);
+      expect(first.time()).toBe(0);
+      expect(nodes('source')[0]!.stop).not.toHaveBeenCalled();
+      first.stop();
+      await play;
+      await second.preload();
+      expect(second.ready()).toBe(true);
+    });
+
+    it('cancels waiting plays on stop or mute, even if it is unmuted before decoding finishes', async () => {
+      const { sound, nodes } = soundOver();
+      sound.unlockAudio();
+      const clip = sound.clip('old.mp3');
+      const stopped = clip();
+      clip.stop();
+      const muted = clip();
+      sound.setSoundEnabled(false);
+      await sound.clip('unused.mp3').preload();
+      sound.setSoundEnabled(true);
+      await Promise.all([stopped, muted, clip.preload()]);
+      expect(fakeFetch).toHaveBeenCalledOnce();
+      expect(nodes('source')).toEqual([]);
+      const heard = clip();
+      sound.setSoundEnabled(false);
+      await heard;
+      expect(nodes('source')[0]!.stop).toHaveBeenCalledOnce();
+    });
+
+    it('gives up on a stalled load, then retries on the next tap', async () => {
+      vi.useFakeTimers();
+      try {
+        const { sound, nodes } = soundOver();
+        sound.unlockAudio();
+        fakeFetch.mockImplementationOnce(() => new Promise(() => {}));
+        const tap = sound.clip('tap.mp3');
+        const play = tap();
+        await vi.advanceTimersByTimeAsync(2100);
+        await play;
+        expect(nodes('source')).toEqual([]);
+        await tap.preload();
+        expect(tap.ready()).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('says whether it can play now: decoded, with sound on and the context running', async () => {
@@ -182,9 +231,7 @@ describe('the Sound', () => {
       const bad = sound.clip('gone.ogg!');
       expect(s.ready()).toBe(false);
       sound.unlockAudio();
-      // Still loading.
-      expect(s.ready()).toBe(false);
-      await settle();
+      await Promise.all([s.preload(), bad.preload()]);
       expect(s.ready()).toBe(true);
       expect(bad.ready()).toBe(false);
       sound.setSoundEnabled(false);
@@ -200,7 +247,7 @@ describe('the Sound', () => {
         const { sound, nodes } = soundOver();
         const s = sound.clip('s.ogg');
         sound.unlockAudio();
-        await vi.advanceTimersByTimeAsync(0);
+        await s.preload();
         void s();
         expect(vi.getTimerCount()).toBe(1);
         nodes('source')[0]!.onended!();
@@ -214,13 +261,14 @@ describe('the Sound', () => {
       const { sound, nodes } = soundOver();
       const song = sound.clip('song.mp3');
       sound.unlockAudio();
-      await settle();
+      await song.preload();
       let ended = 0;
       void song().then(() => ended++);
       void song().then(() => ended++);
       song.stop();
       await settle();
       expect(ended).toBe(2);
+      expect(nodes('source')).toHaveLength(2);
       for (const source of nodes('source')) expect(source.stop).toHaveBeenCalledOnce();
       expect(song.time()).toBeUndefined();
     });
@@ -229,7 +277,7 @@ describe('the Sound', () => {
       const { sound, nodes, context } = soundOver();
       const song = sound.clip('song.mp3');
       sound.unlockAudio();
-      await settle();
+      await song.preload();
       expect(song.time()).toBeUndefined();
       void song();
       context().currentTime = 12.5;
@@ -242,20 +290,10 @@ describe('the Sound', () => {
       expect(song.time()).toBeUndefined();
     });
 
-    it('registered after the first touch is fetched at once, and only once', () => {
-      const { sound } = soundOver();
-      sound.unlockAudio();
-      sound.clip('pop.ogg');
-      sound.clip('pop.ogg');
-      expect(fakeFetch.mock.calls.filter(([url]) => url === 'pop.ogg')).toHaveLength(1);
-    });
-
     it('that fails to load stays silent', async () => {
       const { sound, nodes } = soundOver();
-      const bad = sound.clip('gone.ogg!');
       sound.unlockAudio();
-      await settle();
-      bad();
+      await sound.clip('gone.ogg!')();
       expect(nodes('source')).toEqual([]);
     });
 
@@ -263,9 +301,9 @@ describe('the Sound', () => {
       const { sound, nodes } = soundOver();
       const tap = sound.clip('tap.ogg');
       sound.unlockAudio();
-      await settle();
+      await tap.preload();
       sound.setSoundEnabled(false);
-      tap();
+      await tap();
       expect(nodes('source')).toEqual([]);
     });
   });
@@ -274,9 +312,8 @@ describe('the Sound', () => {
     const { sound, nodes } = soundOver();
     sound.cheer();
     sound.unlockAudio();
-    await settle();
-    // Silent before the touch, like a Game's own clip; registered from the start, so it decoded with the touch.
     sound.cheer();
+    await settle();
     expect(nodes('source')).toHaveLength(1);
   });
 
