@@ -587,7 +587,7 @@ export function sortRounds<T, K>(s: PlayStage, game: SortGame<T, K>): () => void
 
   // A phone turned on its side moves the Spot; a waiting Thing goes with it.
   const onResize = () => {
-    if (current && !busy && !current.el.classList.contains('site-sort-held')) s.moveTo(current.el, spotPoint());
+    if (current && !current.el.matches('.site-sort-held, .site-sort-going-in')) s.moveTo(current.el, spotPoint());
   };
   window.addEventListener('resize', onResize);
 
@@ -841,10 +841,12 @@ export function askRounds<K>(s: PlayStage, game: AskGame<K>): () => void {
     pressable: '.site-sort-asker',
   });
 
-  // A phone turned on its side moves the table; the Things go with it.
+  // A turn can happen while the opening words are playing, before taps are
+  // enabled. Only a Thing in a child's hand or going into the Asker has left its seat.
   const onResize = () => {
-    if (busy) return;
-    for (const t of things.values()) if (!t.classList.contains('site-sort-held')) s.moveTo(t, seatOf(t));
+    for (const t of things.values()) {
+      if (!t.matches('.site-sort-held, .site-sort-going-in')) s.moveTo(t, seatOf(t));
+    }
   };
   window.addEventListener('resize', onResize);
 

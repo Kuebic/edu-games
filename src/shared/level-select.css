@@ -4,6 +4,7 @@
    these classes; they size only their own badge nodes, in %. */
 
 .site-select {
+  container-type: size;
   display: flex;
   flex-direction: column;
 }
@@ -14,33 +15,65 @@
   width: var(--site-tool);
 }
 
-/* The Group list: one column on a phone, never wider than 560px; two columns from 680px, never wider than 960px. */
-
+/* Share the height left by the header, Skins and any extra controls across
+   the actual rows. Keep a scroll fallback for a future, much longer list. */
 .site-groups {
+  --site-group-cols: 1;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px max(14px, (100% - 560px) / 2) 28px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--site-group-cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(48px, 92px);
   align-content: start;
-  gap: 14px;
+  gap: clamp(9px, 1.8cqh, 14px) clamp(8px, 2.5cqw, 14px);
+  padding: 10px max(10px, (100% - 560px) / 2) 14px;
 }
 
-@media (min-width: 680px) {
+.site-groups:has(> :nth-child(7)) {
+  --site-group-cols: 2;
+}
+
+@container (max-height: 740px) {
+  .site-groups:has(> :nth-child(5)) {
+    --site-group-cols: 2;
+  }
+}
+
+@container (min-width: 640px) {
   .site-groups {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --site-group-cols: 2;
     padding-inline: max(14px, (100% - 960px) / 2);
+  }
+
+  .site-groups:has(> :nth-child(10)) {
+    --site-group-cols: 3;
+  }
+}
+
+/* A short, wide screen can use its width instead of losing rows below the fold. */
+@container (min-width: 460px) and (max-height: 540px) {
+  .site-groups:has(> :nth-child(3)) {
+    --site-group-cols: 3;
+  }
+
+  .site-groups:has(> :nth-child(7)) {
+    --site-group-cols: 4;
+  }
+
+  .site-groups:has(> :nth-child(13)) {
+    --site-group-cols: 5;
   }
 }
 
 .site-group {
+  container: group / size;
   display: grid;
-  grid-template-columns: 72px 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 14px;
-  padding: 10px 16px 10px 10px;
-  border-radius: 24px;
+  gap: 0 clamp(5px, 1.8cqw, 14px);
+  padding: clamp(5px, 1.2cqmin, 10px);
+  border-radius: clamp(14px, 4cqmin, 24px);
   background: #fff;
   color: var(--site-tool-ink);
   box-shadow: 0 6px 0 var(--site-lip);
@@ -53,9 +86,9 @@
 }
 
 .site-group-badge {
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
+  width: min(72px, 100cqh, 42cqw);
+  aspect-ratio: 1;
+  border-radius: 28%;
   background: var(--site-group);
   color: #fff;
   display: grid;
@@ -68,14 +101,14 @@
 }
 
 .site-dots {
+  --site-dot: min(14px, 6cqw, 22cqh);
   display: grid;
-  grid-template-columns: repeat(var(--site-dot-cols), 14px);
-  gap: 6px;
+  grid-template-columns: repeat(var(--site-dot-cols), var(--site-dot));
+  gap: calc(var(--site-dot) * 0.4);
 }
 
 .site-dots i {
-  width: 14px;
-  height: 14px;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: #e1e7ec;
 }
@@ -92,9 +125,35 @@
   font-size: 22px;
 }
 
+.site-sparkles:empty {
+  display: none;
+}
+
 .site-sparkles svg {
-  width: 30px;
-  height: 30px;
+  width: 1.35em;
+  height: 1.35em;
+}
+
+/* Keep earned Sparkles under the dots when there isn't room beside them. */
+@container group (max-width: 260px) {
+  .site-group-badge {
+    grid-row: span 2;
+  }
+
+  .site-dots {
+    --site-dot: min(12px, 5.8cqw, 18cqh);
+    grid-column: 2 / -1;
+    gap: calc(var(--site-dot) * 0.3);
+  }
+
+  .site-dots:has(+ :empty) {
+    grid-row: span 2;
+  }
+
+  .site-sparkles {
+    grid-column: 2 / -1;
+    font-size: clamp(12px, 24cqh, 18px);
+  }
 }
 
 /* A Group screen's header: the Group's badge in a pill. */
@@ -127,41 +186,26 @@
   height: 88%;
 }
 
-/* A Group's Levels: square cards, up to 4 across in portrait. A card grows to 120px and shrinks so every
-   Level fits the height where it can, but never under 56px; past that the grid scrolls. */
-
+/* The cards share the actual space between the bar and any extra button.
+   One track per column keeps arrow-key navigation in step with the layout. */
 .site-levels {
   --site-cols: var(--site-cols-p);
   --site-rows: var(--site-rows-p);
-  --site-chrome: 110px;
-  --site-card: clamp(56px, (100vh - var(--site-chrome)) / var(--site-rows) - 14px, 120px);
+  --site-gap: clamp(10px, 3vmin, 14px);
+  container-type: size;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  align-content: start;
   display: grid;
-  grid-template-columns: repeat(var(--site-cols), minmax(0, 1fr));
-  gap: 14px;
-  padding: 18px 18px 8px;
-  width: 100%;
-  max-width: calc(var(--site-cols) * var(--site-card) + (var(--site-cols) - 1) * 14px + 36px);
-  margin: 0 auto;
+  place-content: start center;
+  justify-items: center;
+  grid-template-columns: repeat(var(--site-cols), minmax(0, var(--site-card-max, 120px)));
+  gap: var(--site-gap);
+  padding: 12px;
   box-sizing: border-box;
-  /* So a card's label can size to the card as drawn: a narrow phone makes cards smaller than --site-card. */
-  container-type: inline-size;
 }
 
-@supports (height: 100dvh) {
-  .site-levels {
-    --site-card: clamp(56px, (100dvh - var(--site-chrome)) / var(--site-rows) - 14px, 120px);
-  }
-}
-
-.site-has-under .site-levels {
-  --site-chrome: 230px;
-}
-
-@media (orientation: landscape) and (min-aspect-ratio: 5/4) {
+@container (min-aspect-ratio: 5/4) {
   .site-levels {
     --site-cols: var(--site-cols-l);
     --site-rows: var(--site-rows-l);
@@ -169,19 +213,31 @@
 }
 
 .site-level {
+  --site-across: calc((100cqw - (var(--site-cols) - 1) * var(--site-gap)) / var(--site-cols));
+  --site-down: calc((100cqh - (var(--site-rows) - 1) * var(--site-gap)) / var(--site-rows));
+  --site-drawn: min(120px, var(--site-across), max(48px, var(--site-down)));
   position: relative;
+  width: var(--site-drawn);
   aspect-ratio: 1;
-  min-height: 56px;
   border-radius: 18px;
   border: 4px solid var(--site-group);
   background: #fff;
   color: var(--site-group);
-  /* A long label (My Letter's words) shrinks to fit across the card as drawn, wide capitals like MAMA's too. */
-  --site-drawn: min(var(--site-card), (100cqi - 36px - (var(--site-cols) - 1) * 14px) / var(--site-cols));
+  /* A long label (My Letter's words) shrinks to fit across the card as drawn. */
   font-size: min(28px, (var(--site-drawn) - 20px) / (var(--site-label, 1) * 0.88));
   font-weight: 800;
   display: grid;
   place-items: center;
+}
+
+.site-words {
+  --site-card-max: 180px;
+}
+
+.site-words .site-level {
+  --site-drawn: min(var(--site-card-max), var(--site-across));
+  aspect-ratio: auto;
+  height: clamp(48px, var(--site-down), 92px);
 }
 
 .site-level.site-done {
@@ -245,9 +301,12 @@
 }
 
 @media (min-width: 700px) and (min-height: 700px) {
-  .site-has-under .site-groups,
-  .site-has-under .site-levels {
+  .site-has-under .site-groups {
     flex: 0 1 auto;
+  }
+
+  .site-has-under .site-levels {
+    max-height: calc(var(--site-rows) * 134px + 10px);
   }
 
   .site-select > .site-under {

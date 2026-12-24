@@ -83,7 +83,7 @@ body::before {
 
 .play-top {
   display: grid;
-  grid-template-columns: var(--site-tool) 1fr var(--site-tool);
+  grid-template-columns: var(--site-tool) minmax(0, 1fr) var(--site-tool);
   align-items: center;
   gap: 8px;
 }
@@ -91,12 +91,12 @@ body::before {
 .dots {
   display: flex;
   justify-content: center;
-  gap: 9px;
+  gap: min(1.8vw, 9px);
 }
 
 .dot {
   width: 14px;
-  height: 14px;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: #0000001a;
   transition: background 300ms, transform 300ms;
@@ -300,7 +300,7 @@ body::before {
 }
 
 /* Short landscape phones: the Name line or speaker on the left, the Choices on the right. */
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   :root {
     --card: min(34vh, 130px, calc((min(100vw, 820px) / 2 - 70px) / 3));
     --column: min(100vw, 820px);
@@ -352,6 +352,7 @@ body::before {
 /* ---------- Letter board ---------- */
 
 .board {
+  container-type: size;
   display: flex;
   flex-direction: column;
   /* Every letter on one screen: 4 across and 7 down in portrait, 9 across and 3 down on its side. */
@@ -360,11 +361,11 @@ body::before {
   --gap: 12px;
   /* The song button's height. */
   --song: 64px;
-  /* The header, the song button, the screen's padding and a breath. */
-  --chrome: calc(110px + var(--song) + var(--gap) + 12px);
+  /* Size keys to the space inside the safe areas, between the tools and song. */
+  --chrome: calc(var(--site-tool) + var(--song) + var(--gap) + 26px);
   --key: min(
-    calc((var(--column) - 28px - (var(--cols) - 1) * var(--gap)) / var(--cols)),
-    calc((100dvh - var(--chrome) - (var(--rows) - 1) * var(--gap)) / var(--rows))
+    calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+    calc((100cqh - var(--chrome) - (var(--rows) - 1) * var(--gap)) / var(--rows))
   );
 }
 
@@ -376,7 +377,7 @@ body::before {
   justify-content: center;
   align-content: center;
   gap: var(--gap);
-  width: calc(var(--cols) * var(--key) + (var(--cols) - 1) * var(--gap));
+  width: min(100%, var(--cols) * var(--key) + (var(--cols) - 1) * var(--gap) + 1px);
   margin: 0 auto;
 }
 
@@ -528,7 +529,7 @@ body::before {
   animation: fall linear forwards;
 }
 
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   .reward-letter {
     width: min(48vh, 200px);
     font-size: min(32vh, 130px);

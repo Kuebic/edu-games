@@ -2,28 +2,53 @@
    Game. Plain system text a grown-up can select (site-grownup). Games never restyle these classes. */
 
 .site-veil {
+  --edge: clamp(6px, 2.5vmin, 16px);
   position: fixed;
   inset: 0;
   z-index: 20;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding: 16px;
+  padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+    max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
   background: #0f172acc;
 }
 
 .site-corner {
   width: min(400px, 100%);
   max-height: 100%;
-  overflow-y: auto;
   box-sizing: border-box;
-  padding: 18px;
+  padding: var(--edge);
   border-radius: var(--site-radius);
   background: #fff;
   color: #1f2937;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   font-size: 17px;
+}
+
+.site-corner-content {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 8px;
+  margin-inline: -8px;
+}
+
+.site-corner summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-weight: 700;
+}
+
+.site-corner-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.site-corner-actions > button {
+  flex: 1;
 }
 
 .site-corner > header {
@@ -87,7 +112,8 @@
 }
 
 .site-choice > button {
-  padding: 6px 10px;
+  padding: 6px clamp(4px, 1.6vw, 10px);
+  min-height: 40px;
   border-radius: 10px;
   background: #fff;
   font-size: 15px;
@@ -109,6 +135,7 @@
 }
 
 .site-text > input {
+  min-width: 0;
   min-height: 44px;
   padding: 0 12px;
   border: 2px solid #cbd5e1;
@@ -116,6 +143,7 @@
   background: #fff;
   color: inherit;
   font: inherit;
+  font-size: 17px;
   -webkit-user-select: text;
   user-select: text;
 }
@@ -185,4 +213,136 @@
   background: #1f2937;
   color: #fff;
   font-weight: 700;
+}
+
+/* Keep switches and inputs in view on short phones, including My Letter's
+   first visit. Expanded help can still scroll independently of the actions. */
+@media (max-height: 760px), (max-width: 360px) {
+  .site-corner {
+    font-size: 15px;
+  }
+
+  .site-corner-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .site-corner-content > *,
+  .site-corner-rows > * {
+    grid-column: 1 / -1;
+  }
+
+  .site-corner-content > :nth-child(-n + 2 of .site-switch) {
+    grid-column: auto;
+  }
+
+  .site-switch,
+  .site-choice {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  .site-choice {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .site-text {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+}
+
+/* On the shortest phones, pair the two switches either side of the name
+   fields as well, so How to play still fits above the actions. */
+@media (max-height: 600px) {
+  .site-corner-content:has(.site-text) .site-switch {
+    grid-column: auto;
+    order: -1;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+
+  .site-save-warning {
+    order: -2;
+  }
+
+  .site-corner-content {
+    gap: 4px;
+    padding-block: 8px 0;
+  }
+
+  .site-corner summary {
+    padding-block: 6px;
+  }
+}
+
+@media (max-height: 540px) and (min-width: 500px) {
+  .site-corner {
+    width: min(760px, 100%);
+  }
+
+  .site-corner-content .site-switch,
+  .site-corner-rows > .site-text,
+  .site-corner-content > details:not([open]),
+  .site-corner-info {
+    grid-column: auto;
+  }
+
+  .site-corner-info {
+    align-self: center;
+  }
+}
+
+/* In landscape put the actions in the title bar instead of covering a row. */
+@media (max-height: 420px) and (min-width: 500px) {
+  .site-corner {
+    display: grid;
+    grid-template-columns: auto 1fr var(--site-tool);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .site-corner > header {
+    display: contents;
+  }
+
+  .site-corner > header > button {
+    grid-column: 3;
+  }
+
+  .site-corner-actions {
+    grid-area: 1 / 2;
+  }
+
+  .site-corner-content {
+    grid-column: 1 / -1;
+    align-self: stretch;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+
+  .site-switch {
+    min-height: 40px;
+  }
+
+  .site-text {
+    padding-block: 2px;
+  }
+
+  .site-text > input {
+    min-height: 40px;
+  }
+}
+
+@media (max-height: 300px) {
+  .site-veil {
+    --edge: 4px;
+  }
+
+  .site-text {
+    font-size: 13px;
+  }
 }

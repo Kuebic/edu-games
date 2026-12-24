@@ -318,7 +318,7 @@ body::before {
 }
 
 /* Short landscape phones: smaller cards and beans leave room for the Tray. */
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   :root {
     --card: min(20vh, 110px);
   }

@@ -507,6 +507,19 @@
   height: 56px;
 }
 
+@media (max-height: 500px) {
+  .wo-more-like {
+    margin: 4px 0 14px;
+    height: 50px;
+    border-radius: 18px;
+  }
+
+  .wo-more-like > svg {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 /* Landscape: board on the left, controls stacked on the right. */
 
 @media (orientation: landscape) and (min-aspect-ratio: 5/4) {

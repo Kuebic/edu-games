@@ -143,7 +143,10 @@ describe('the Grown-up Corner', () => {
       choiceRow('Speed', [{ id: 'slow', label: 'Slow' }, { id: 'fast', label: 'Fast' }], () => progress.game.speed, (s) => (progress.game.speed = s)),
     ]);
     corner(progress, { rows, note: 'Every pack is open.' }).open();
-    expect(root.querySelector('.site-corner-note')!.textContent).toBe('Every pack is open.');
+    const help = root.querySelector('details')!;
+    expect(help.open).toBe(false);
+    expect(help.querySelector('summary')!.textContent).toBe('How to play');
+    expect(help.querySelector('.site-corner-note')!.textContent).toBe('Every pack is open.');
     expect(byText('Slow').getAttribute('aria-pressed')).toBe('false');
     byText('Fast').click();
     expect(progress.game.speed).toBe('fast');

@@ -315,6 +315,13 @@ button.site-sort-card-art {
   }
 }
 
+@media (max-height: 420px) and (min-width: 500px) {
+  .site-sort-cheer {
+    flex-direction: row;
+    padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  }
+}
+
 @keyframes site-sort-pop {
   from { scale: 0; opacity: 0; }
   to { scale: 1; opacity: 1; }

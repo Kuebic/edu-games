@@ -189,6 +189,20 @@ describe('Practice', () => {
     expect(root.querySelector<HTMLElement>('.site-scope')!.style.getPropertyValue('--site-scope-columns')).toBe('');
   });
 
+  it('keeps an open Grown-up Corner on redraw and updates the choices after it closes', () => {
+    const { game } = testGame();
+    const view = showPractice(root, game);
+    const corner = document.createElement('section');
+    corner.setAttribute('role', 'dialog');
+    root.append(corner);
+    game.chooseTopic(0);
+    view.redraw();
+    expect(root.contains(corner)).toBe(true);
+    corner.remove();
+    view.redraw();
+    expect(labels('.site-way')).toEqual(['Beans to numbers']);
+  });
+
   it('draws nothing more once it has left', () => {
     const { game } = testGame();
     const view = showPractice(root, game);

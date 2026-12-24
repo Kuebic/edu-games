@@ -6,13 +6,13 @@
   --site-ink: #2b3445;
   --site-tool-ink: #2b3445;
   --site-focus: var(--site-ink);
-  --site-tool: 56px;
+  --site-tool: clamp(46px, 14vmin, 56px);
   --site-radius: 18px;
   --site-lift: 5px;
   --site-lip: #00000026;
   --site-go: #22c55e;
   --site-go-dark: #15803d;
-  --site-next: 128px;
+  --site-next: clamp(84px, 28dvh, 128px);
   --site-ring: var(--site-go);
   /* A Sparkle drawn on a card, and the Sparkle count's picture and number. */
   --site-sparkle: #ffd23f;
@@ -30,6 +30,11 @@ body {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
+}
+
+/* Match the space left by the browser bars, including when they move. */
+body {
+  height: 100dvh;
 }
 
 button {
@@ -70,14 +75,15 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px 8px;
+  gap: clamp(6px, 2vw, 10px);
+  padding: clamp(7px, 1.5dvh, 12px) clamp(8px, 3vw, 14px) 8px;
 }
 
 .site-bar h1 {
   flex: 1;
   margin: 0;
-  font-size: 28px;
+  font-size: clamp(20px, 6vw, 28px);
+  line-height: 1.1;
   font-weight: 800;
   text-align: center;
 }

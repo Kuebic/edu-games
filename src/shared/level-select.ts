@@ -225,9 +225,11 @@ function groupScreen(
   const grid = document.createElement('div');
   grid.className = 'site-levels';
   const n = group.levels.length;
-  // Portrait: up to 4 across. Landscape: one row of up to 8, else two rows.
-  const portrait = Math.min(n, 4);
-  const landscape = n <= 8 ? n : Math.ceil(n / 2);
+  // A word needs a wider card than a number or a letter, especially on phones.
+  const words = group.labels?.some((label) => label.length > 1);
+  if (words) grid.classList.add('site-words');
+  const portrait = Math.min(n, words ? 2 : 4);
+  const landscape = words ? Math.min(n, 4) : n <= 8 ? n : Math.ceil(n / 2);
   grid.style.setProperty('--site-cols-p', String(portrait));
   grid.style.setProperty('--site-rows-p', String(Math.ceil(n / portrait)));
   grid.style.setProperty('--site-cols-l', String(landscape));

@@ -17,11 +17,12 @@
 }
 
 .site-fill-stage {
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4vh;
-  padding-top: 2vh;
+  gap: 4dvh;
+  padding-top: 2dvh;
 }
 
 .site-fill-prompt {
@@ -90,6 +91,7 @@
 /* ---------- The Tray ---------- */
 
 .site-fill-tray {
+  container-type: size;
   --site-fill-tray-gap: 8px;
   flex: 1;
   min-height: 0;
@@ -105,7 +107,17 @@
 .site-fill-tile {
   position: relative;
   flex: none;
-  width: min(52px, 12.4vw);
+  /* Fit a full alphabet in the actual space below the rows. Pick the
+     largest square that fits a 6×5, 7×4, 9×3 or 13×2 arrangement. */
+  --tray-w: calc(100cqw + var(--site-fill-tray-gap));
+  --tray-h: calc(100cqh + var(--site-fill-tray-gap));
+  --pitch: max(
+    min(var(--tray-w) / 6, var(--tray-h) / 5),
+    min(var(--tray-w) / 7, var(--tray-h) / 4),
+    min(var(--tray-w) / 9, var(--tray-h) / 3),
+    min(var(--tray-w) / 13, var(--tray-h) / 2)
+  );
+  width: min(52px, var(--pitch) - var(--site-fill-tray-gap));
   aspect-ratio: 1;
   display: grid;
   border-radius: 20%;
@@ -123,11 +135,11 @@
 }
 
 .site-fill-tray[data-size='middle'] .site-fill-tile {
-  width: min(72px, 19vw, 11vh);
+  width: min(72px, 19vw, 11dvh);
 }
 
 .site-fill-tray[data-size='big'] .site-fill-tile {
-  width: min(96px, 26vw, 15vh);
+  width: min(96px, 26vw, 15dvh);
 }
 
 .site-fill-tile:active:not(:disabled) {
@@ -167,7 +179,6 @@
   flex-wrap: nowrap;
   justify-content: center;
   align-content: stretch;
-  gap: 8px;
 }
 
 .site-fill-key-row {
@@ -177,7 +188,16 @@
 }
 
 .site-fill-keys .site-fill-tile {
-  width: min(76px, calc((100% - (var(--site-fill-keys, 10) - 1) * var(--site-fill-tray-gap)) / var(--site-fill-keys, 10)));
+  width: min(76px, var(--tray-w) / var(--site-fill-keys, 10) - var(--site-fill-tray-gap),
+    var(--tray-h) / 3 - var(--site-fill-tray-gap));
+  /* A keyboard started on a tablet can rotate to a much narrower screen. */
+  min-height: min(44px, var(--tray-h) / 3 - var(--site-fill-tray-gap));
+}
+
+@container (max-width: 500px) {
+  .site-fill-keys {
+    --site-fill-tray-gap: 4px;
+  }
 }
 
 /* A key that isn't wanted this Round: there, so the keyboard keeps its shape, but faint. */
@@ -187,23 +207,20 @@
   box-shadow: inset 0 0 0 2px var(--site-fill-edge);
 }
 
-/* Short landscape phones: the rows and the Tray side by side would squeeze both, so everything is smaller. */
+/* Leave half the stage for the Tray even when all three phrases are up. */
 @media (max-height: 500px) {
   .site-fill-stage {
-    gap: 2vh;
+    gap: 2.5dvh;
     padding-top: 0;
   }
 
   .site-fill-rows {
+    --site-fill-slot: 14cqh;
     gap: 5px;
   }
 
-  :root {
-    --site-fill-slot: 15vh;
-  }
-
-  .site-fill-tile {
-    width: min(44px, 10vh);
+  .site-fill-tray {
+    --site-fill-tray-gap: 5px;
   }
 }
 

@@ -11,8 +11,9 @@
 
 .site-skin {
   flex: 1;
+  min-width: 0;
   max-width: 120px;
-  height: 84px;
+  height: clamp(48px, 11dvh, 84px);
   border-radius: 22px;
   background: var(--site-skin);
   border: 4px solid #ffffffb3;
@@ -33,7 +34,11 @@
     0 0 0 4px #fff;
 }
 
-/* Short landscape phones: smaller chips leave room for the cards. */
+/* Leave space for the ring on every edge, even above the home bar. */
+.site-skins.site-under {
+  padding-bottom: 12px;
+}
+
 @media (max-height: 500px) {
   .site-skins {
     padding-top: 4px;
@@ -41,6 +46,5 @@
 
   .site-skin {
     max-width: 96px;
-    height: 60px;
   }
 }

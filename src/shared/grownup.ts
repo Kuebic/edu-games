@@ -185,10 +185,14 @@ export function grownUpCorner(root: HTMLElement, progress: Progress<unknown>, sp
     const drawRows = () => rows.replaceChildren(...(spec.rows?.() ?? []));
     drawRows();
 
+    const help = document.createElement('details');
+    help.hidden = !spec.note;
+    const summary = document.createElement('summary');
+    summary.textContent = 'How to play';
     const note = document.createElement('p');
     note.className = 'site-corner-note';
     note.textContent = spec.note ?? '';
-    note.hidden = !spec.note;
+    help.append(summary, note);
 
     const erase = button('site-erase', 'Reset progress');
     erase.addEventListener('click', () => {
@@ -238,18 +242,23 @@ export function grownUpCorner(root: HTMLElement, progress: Progress<unknown>, sp
     const done = button('site-corner-done', 'Done');
     done.addEventListener('click', close);
 
-    panel.append(
-      heading,
+    // Only the content scrolls when the instructions expand or the keyboard opens.
+    const content = document.createElement('div');
+    content.className = 'site-corner-content';
+    content.append(
       warning,
       sound,
       ...(spec.voice && env.canSpeak ? [setting('Voice', 'voice')] : []),
       ...(spec.levels === false ? [] : [setting('Every level open', 'everyLevelOpen')]),
       rows,
+      help,
       info,
-      note,
-      ...(spec.levels === false ? [] : [erase]),
-      done,
     );
+    const actions = document.createElement('div');
+    actions.className = 'site-corner-actions';
+    if (spec.levels !== false) actions.append(erase);
+    actions.append(done);
+    panel.append(heading, content, actions);
     veil.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();

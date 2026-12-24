@@ -21,7 +21,6 @@
   --site-ring: var(--coral);
   --site-focus: var(--sky-dark);
 
-  --slot: min(15vw, 64px, 8.5vh);
   --emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 }
 
@@ -88,11 +87,12 @@ body::before {
 /* Short landscape phones: a smaller book leaves room for the Stages. */
 @media (max-height: 500px) {
   .book-btn {
-    margin: 6px 0 12px;
-    width: 76px;
-    height: 76px;
-    border-radius: 24px;
-    font-size: 40px;
+    margin: 4px 0 12px;
+    width: clamp(48px, 16dvh, 76px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 30%;
+    font-size: min(9dvh, 40px);
   }
 }
 
@@ -143,7 +143,7 @@ body::before {
   justify-content: center;
   align-items: center;
   gap: 0.28em;
-  font-size: clamp(30px, 10vw, 50px);
+  font-size: min(9vw, 50px);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -190,20 +190,24 @@ body::before {
 }
 
 .table {
+  /* Leave space for two rows on the Plate and two in the Pile, even
+     before the answer buttons appear. */
+  container-type: size;
+  --slot: min(15.5cqw, 14cqh, 64px);
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 2vh, 18px);
+  gap: clamp(8px, 2dvh, 18px);
   min-height: 0;
 }
 
 .friend {
   font-family: var(--emoji);
-  font-size: clamp(76px, 24vw, 120px);
+  font-size: min(24vw, 24cqh, 120px);
   line-height: 1;
-  margin-bottom: calc(clamp(76px, 24vw, 120px) * -0.28);
+  margin-bottom: -0.22em;
   z-index: 1;
   animation: bob 2.6s ease-in-out infinite;
 }
@@ -299,7 +303,7 @@ body::before {
   justify-content: center;
   align-content: center;
   gap: calc(var(--slot) * 0.14);
-  width: calc(var(--slot) * 5.9);
+  width: calc(var(--slot) * 6.1);
   min-height: calc(var(--slot) * 1.5);
   padding: calc(var(--slot) * 0.2);
   border-radius: calc(var(--slot) * 0.4);
@@ -319,6 +323,7 @@ body::before {
 }
 
 .choices {
+  flex: none;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -397,37 +402,38 @@ body::before {
 /* ---------- Reward ---------- */
 
 .reward {
+  --site-next: min(128px, 30vw, 20dvh);
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: min(18px, 2dvh);
 }
 
 .reward-friend {
   font-family: var(--emoji);
-  font-size: 96px;
+  font-size: min(96px, 14dvh);
   animation: happy 1s ease-out 2;
 }
 
 .sticker-reveal {
   display: grid;
   place-items: center;
-  width: min(62vw, 240px);
+  width: min(62vw, 36dvh, 240px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 10px var(--sun), 0 18px 40px #e0a82455;
   font-family: var(--emoji);
-  font-size: min(34vw, 130px);
+  font-size: min(34vw, 20dvh, 130px);
   animation: sticker-in 900ms cubic-bezier(0.3, 1.5, 0.5, 1) 300ms both;
 }
 
 .reward-actions {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: min(5vw, 22px);
   margin-top: 24px;
 }
 
@@ -447,6 +453,56 @@ body::before {
 .round-btn:active {
   transform: translateY(5px);
   box-shadow: none;
+}
+
+/* On a short phone the sum and answers share one side, the Friend and
+   snacks the other. Never stack the Friend over the question. */
+@media (min-width: 500px) and (max-height: 540px) {
+  .play {
+    max-width: 880px;
+  }
+
+  .play:has(.table) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    column-gap: 12px;
+  }
+
+  .play-top {
+    grid-template-columns: var(--site-tool) 1fr;
+  }
+
+  .sum {
+    font-size: min(5.5vw, 44px);
+    gap: 0.18em;
+  }
+
+  .table {
+    grid-area: 1 / 2 / 3;
+  }
+
+  .choices {
+    min-height: 0;
+    align-items: center;
+    gap: 2vw;
+  }
+
+  .choice {
+    width: min(12vw, 100px);
+    font-size: min(7vw, 52px);
+  }
+
+  .reward {
+    flex-direction: row;
+    --site-next: min(28dvh, 112px);
+    gap: 24px;
+  }
+
+  .reward-actions {
+    margin-top: 0;
+    gap: 12px;
+  }
 }
 
 .confetti {
@@ -473,6 +529,7 @@ body::before {
 }
 
 .scroll {
+  container-type: size;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -495,13 +552,21 @@ body::before {
 }
 
 .sticker-grid {
+  /* A full set (24) plus the next blank row. Replays can keep adding
+     stickers indefinitely; only the collection scrolls, never Back. */
+  --across: 4;
+  --rows: 7;
+  --gap: clamp(8px, 1.6cqh, 14px);
+  --size: clamp(44px, (100cqh - 18px - (var(--rows) - 1) * var(--gap)) / var(--rows), 120px);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  padding: 6px 4px 24px;
+  justify-content: center;
+  grid-template-columns: repeat(var(--across), minmax(0, var(--size)));
+  gap: var(--gap);
+  padding: 6px 4px 12px;
 }
 
 .sticker {
+  min-width: 0;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -509,8 +574,27 @@ body::before {
   background: #fff;
   box-shadow: 0 5px 0 #e8d5b5;
   font-family: var(--emoji);
-  font-size: clamp(34px, 11vw, 56px);
+  font-size: min(60cqw / var(--across), var(--size) * 0.6, 56px);
+  line-height: 1;
   animation: pop-in 380ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@media (orientation: landscape) {
+  .stickers {
+    max-width: 960px;
+  }
+
+  .sticker-grid {
+    --across: 8;
+    --rows: 4;
+  }
+
+  @container (min-width: 530px) and (max-height: 220px) {
+    .sticker-grid {
+      --across: 10;
+      --rows: 3;
+    }
+  }
 }
 
 .sticker.empty {

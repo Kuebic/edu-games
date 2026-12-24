@@ -19,9 +19,7 @@
   --site-focus: var(--grass-dark);
 
   /* The Spinner and the big animal: two side by side, as big as the column lets them be. */
-  --control: min(40vw, 190px);
-  /* The column a screen sits in. */
-  --column: min(100vw, 560px);
+  --control: min(40vw, 28dvh, 190px);
   --emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 }
 
@@ -69,7 +67,7 @@ body::before {
 
 /* A Hopper on its chip on the Group list. */
 .chip-face {
-  font-size: 48px;
+  font-size: min(48px, 13vw, 8dvh);
 }
 
 /* A site-screen, kept narrow and with a margin even where there's no notch. */
@@ -96,6 +94,7 @@ body::before {
 }
 
 .play-area {
+  container-type: size;
   flex: 1;
   display: flex;
   align-items: center;
@@ -107,7 +106,8 @@ body::before {
 /* The Track: a straight row, Start then 1 to Home, never wrapped (ADR 0001), with a lane above for the
    Hopper and one below for the Friend. Squares share the width; To 5's are as big as look right. */
 .track {
-  --cell: min(calc((var(--column) - 28px) / var(--cells)), 76px);
+  /* The two lanes and the squares are 5.2 cells tall together. */
+  --cell: min(calc(100cqw / var(--cells)), 19cqh, 76px);
   display: grid;
   grid-template-rows: auto auto auto;
   width: calc(var(--cell) * var(--cells));
@@ -181,6 +181,7 @@ body::before {
 
 /* The Spinner and the Hopper button. */
 .controls {
+  flex: none;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -302,10 +303,9 @@ body::before {
 }
 
 /* Short landscape phones: the same, smaller, with the Track as wide as the screen. */
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   :root {
-    --control: min(34vh, 130px);
-    --column: min(100vw, 820px);
+    --control: min(31dvh, 130px);
   }
 
   .screen {
@@ -313,7 +313,7 @@ body::before {
   }
 
   .track {
-    --cell: min(calc((var(--column) - 28px) / var(--cells)), 13vh, 76px);
+    --cell: min(calc(100cqw / var(--cells)), 29cqh, 76px);
   }
 
   .squares {
@@ -390,7 +390,7 @@ body::before {
 }
 
 .five i {
-  width: 24px;
+  width: min(24px, 6.8vw);
   height: 18px;
   border-radius: 50%;
   background: radial-gradient(circle at 32% 28%, #d9806a 0 22%, #a8452e 60%);
@@ -425,7 +425,7 @@ body::before {
 }
 
 /* On its side: the number and beans on the left, Back and Next beside them. */
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   .reward {
     display: grid;
     grid-template-columns: auto auto;
@@ -536,9 +536,9 @@ body::before {
 }
 
 /* One or Two players under the Tracks: smaller on a short landscape phone, so the Tracks keep the room. */
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   .players {
-    padding: 2px 14px 4px;
+    padding: 2px 14px 10px;
   }
 
   .player-chip {

@@ -128,7 +128,9 @@ export function showPractice(root: HTMLElement, game: PracticeGame): PracticeVie
 
   /** `focus` is the key of the button tapped, so focus stays on it through the redraw. */
   function render(focus?: string): void {
-    if (left) return;
+    // A resize can change the Ways. Don't replace an open Grown-up Corner;
+    // closing it will redraw Practice with the new choices.
+    if (left || root.querySelector('[role="dialog"]')) return;
     const t = Math.min(Math.max(game.topic(), 0), game.topics.length - 1);
     const topic = game.topics[t]!;
     const scope = new Set(game.scope(t));

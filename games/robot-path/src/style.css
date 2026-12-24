@@ -66,10 +66,11 @@ svg {
 /* Play: portrait, top to bottom. */
 
 .rp-play {
+  container-type: size;
   color: var(--ink);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(28%, 1fr) auto;
   grid-template-areas: 'bar' 'goals' 'stage' 'dock';
 }
 
@@ -304,6 +305,8 @@ svg {
   gap: 8px;
   padding: 4px 10px 10px;
   min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
 }
 
 .rp-helper {
@@ -325,6 +328,11 @@ svg {
 }
 
 .rp-program {
+  /* Even an unusually long draft can only scroll its own slots, never the
+     board, command buttons or Go. */
+  overflow: auto;
+  --slot: 46px;
+  --slot-gap: 6px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -338,13 +346,13 @@ svg {
 .rp-body-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--slot-gap);
 }
 
 .rp-bodies {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: var(--slot-gap);
 }
 
 .rp-bodies:empty {
@@ -354,8 +362,8 @@ svg {
 .rp-slot {
   position: relative;
   flex: none;
-  width: 46px;
-  height: 46px;
+  width: var(--slot);
+  height: var(--slot);
   box-sizing: border-box;
   border-radius: 12px;
   background: var(--world);
@@ -420,10 +428,10 @@ svg {
 
 .rp-x {
   position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 30px;
-  height: 30px;
+  top: -6px;
+  right: -6px;
+  width: clamp(22px, var(--slot) * 0.65, 30px);
+  height: clamp(22px, var(--slot) * 0.65, 30px);
   border-radius: 50%;
   background: #ef4444;
   color: #fff;
@@ -441,9 +449,9 @@ svg {
 /* A Repeat Block: its picture, and its number with dots. */
 
 .rp-block {
-  width: 92px;
+  width: calc(2 * var(--slot));
   background: var(--loop);
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 0 4px;
 }
 
@@ -460,7 +468,8 @@ svg {
 }
 
 .rp-count {
-  height: 38px;
+  width: 100%;
+  height: min(38px, 95%);
   border-radius: 9px;
   background: #fff;
   color: var(--loop);
@@ -472,7 +481,7 @@ svg {
 }
 
 .rp-count b {
-  font-size: 22px;
+  font-size: min(22px, var(--slot) * 0.52);
 }
 
 .rp-count small {
@@ -486,7 +495,7 @@ svg {
 }
 
 .rp-dots i {
-  width: 5px;
+  width: min(5px, var(--slot) * 0.12);
   height: 5px;
   border-radius: 50%;
   background: var(--loop);
@@ -504,17 +513,16 @@ svg {
 
 .rp-body-row {
   align-items: center;
-  margin-left: 16px;
-  padding: 6px 8px;
-  border-left: 5px solid var(--loop);
-  border-bottom: 5px solid var(--loop);
+  padding: 2px 4px;
+  border-left: 3px solid var(--loop);
+  border-bottom: 3px solid var(--loop);
   border-radius: 0 0 0 14px;
   background: color-mix(in srgb, var(--loop) 12%, transparent);
 }
 
 .rp-body-row .rp-slot {
-  width: 42px;
-  height: 42px;
+  width: min(42px, var(--slot));
+  height: min(42px, var(--slot));
   background: var(--loop);
 }
 
@@ -720,22 +728,81 @@ svg {
   to { transform: translate(var(--drift), 110vh) rotate(var(--spin)); }
 }
 
-/* Landscape: grid on the left, everything else stacked on the right. */
+/* Landscape: keep the goals with the board, leaving the full height on
+   the right for the program, palette and controls. */
 
 @media (orientation: landscape) {
   .rp-play {
-    grid-template-columns: minmax(0, 1fr) minmax(330px, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 1.25fr);
     grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: 'bar bar' 'stage goals' 'stage dock';
+    grid-template-areas: 'bar bar' 'goals dock' 'stage dock';
   }
 
   .rp-dock {
-    overflow-y: auto;
-    justify-content: flex-start;
+    justify-content: center;
   }
 
   .rp-stage {
     margin: 6px 12px 16px 18px;
+  }
+}
+
+/* A big maze has up to 22 commands. Fit them in three rows on a short
+   screen, without shrinking the buttons used to enter them. */
+@media (max-height: 680px), (max-width: 379px) {
+  .rp-dock {
+    gap: 6px;
+  }
+
+  .rp-program {
+    --slot-gap: 4px;
+    --slot: min(42px, (100cqw - 36px) / 6);
+  }
+
+  .rp-program:has(.rp-main > :nth-child(13)),
+  .rp-helper + .rp-program {
+    --slot: min(46px, (100cqw - 44px) / 8, 10cqh);
+  }
+
+  .rp-op,
+  .rp-ctl {
+    width: 48px;
+    height: 48px;
+  }
+
+  .rp-go {
+    width: 76px;
+    height: 50px;
+  }
+
+  .rp-go svg {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Make room for nine commands across when several Repeat Blocks each
+   need their own row of slots. */
+.rp-program:has(.rp-body-row:nth-child(2)) {
+  --slot-gap: 4px;
+  --slot: min(42px, (100cqw - 48px) / 9, 9cqh);
+  gap: 4px;
+}
+
+@container (max-height: 350px) {
+  .rp-dock {
+    padding-block: 2px 8px;
+    gap: 4px;
+  }
+
+  .rp-program {
+    padding-block: 5px;
+  }
+
+  .rp-op,
+  .rp-ctl,
+  .rp-go {
+    height: 44px;
   }
 }
 

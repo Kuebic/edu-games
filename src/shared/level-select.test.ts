@@ -168,10 +168,11 @@ describe('a Group screen', () => {
     expect(byLabel('Level M')!.textContent).toBe('M');
   });
 
-  it('tells a card how long its label is, so a long one can shrink to fit', () => {
+  it('gives words wider cards and tells each card how long its label is', () => {
     const { game, groups } = testGame();
     groups[0]!.labels = ['ALEXANDRIA', 'A', 'B', 'C'];
     showLevelSelect(root, game, 0);
+    expect(root.querySelector<HTMLElement>('.site-words')!.style.getPropertyValue('--site-cols-p')).toBe('2');
     expect(byLabel('Level ALEXANDRIA, done, sparkle')!.style.getPropertyValue('--site-label')).toBe('10');
   });
 

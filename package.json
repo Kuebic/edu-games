@@ -14,7 +14,8 @@
     "game": "vite-node scripts/game.ts",
     "new-game": "vite-node scripts/new-game.ts",
     "check:offline": "node scripts/check-offline.ts",
-    "check": "npm test && npm run build && npm run check:offline"
+    "check:layout": "node scripts/check-layout.ts",
+    "check": "npm test && npm run build && npm run check:layout && npm run check:offline"
   },
   "devDependencies": {
     "@types/node": "^26.6.2",

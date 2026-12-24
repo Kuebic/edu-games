@@ -17,13 +17,14 @@ const WAY_CHIPS: Readonly<Record<Way, { text: string; label: string }>> = {
 
 const RUNG_CHIPS = ['1', '2', '3', '4+', '½', 'all'];
 const RUNG_LABELS = ['1 letter missing', '2 letters missing', '3 letters missing', '4 or more missing', 'more than half missing', 'every letter missing'];
+const KEYBOARD_SIZE = '(min-width: 600px) and (min-height: 480px)';
 
 /**
  * Whether the screen has room for a keyboard's ten keys in a row at a size a small finger can hit: a tablet
  * or bigger. On a phone the Keys chip isn't offered, and a saved Keys plays as Tiles.
  */
 export function roomForKeys(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(min-width: 600px) and (min-height: 480px)').matches;
+  return typeof matchMedia === 'function' && matchMedia(KEYBOARD_SIZE).matches;
 }
 
 /** The Way a Topic plays now: Keys only where there's room and from its Rung up. */
@@ -93,5 +94,16 @@ export function missingLettersPractice(app: App): PracticeGame {
 }
 
 export function showStart(app: App): PracticeView {
-  return showPractice(app.root, missingLettersPractice(app));
+  const view = showPractice(app.root, missingLettersPractice(app));
+  if (typeof matchMedia !== 'function') return view;
+  // Update the Keys choice on rotation, not just on the next tap.
+  const size = matchMedia(KEYBOARD_SIZE);
+  size.addEventListener('change', view.redraw);
+  return {
+    redraw: view.redraw,
+    leave() {
+      size.removeEventListener('change', view.redraw);
+      view.leave();
+    },
+  };
 }

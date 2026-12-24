@@ -259,6 +259,17 @@ describe('the asking screen', () => {
     expect(log).toEqual(['ask a']);
   });
 
+  it('reseats the Things on rotation even before the first Ask', () => {
+    const stage = root.querySelector<HTMLElement>('.site-sort-stage')!;
+    vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 320, 480));
+    window.dispatchEvent(new Event('resize'));
+    for (const card of [thing('a'), thing('b')]) {
+      expect(parseFloat(card.style.left)).toBeGreaterThan(0);
+      expect(parseFloat(card.style.top)).toBeGreaterThan(0);
+    }
+    expect(log).toEqual([]);
+  });
+
   it('lets a Game open the Round before the first Ask, with the Things on the table', async () => {
     leave();
     root = document.createElement('div');

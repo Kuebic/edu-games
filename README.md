@@ -13,7 +13,7 @@ npx playwright install --only-shell chromium  # once for release checks, and aft
 npm run dev        # also serves on your LAN, so you can open it on a phone
 npm test           # every Game's tests and the site's
 npm run build      # typecheck, then the whole site into dist/
-npm run check      # tests, build, and offline/upgrade checks in Chromium via local Wrangler
+npm run check      # tests, build, and layout, offline and upgrade checks in Chromium
 npm run game       # list each Game's tasks; run one with npm run game <slug> <task> [args]
 ```
 
@@ -56,7 +56,11 @@ Change the status and deploy. `npm run dev` serves every Game whatever its statu
 
 ## Release checks
 
-GitHub Actions runs `npm run check` on pushes and pull requests. It doesn't deploy. Dependabot proposes tooling updates separately. The browser check (`npm run check:offline` on an existing build) compares the installed cache to the published files, opens the Hub and each published Game without a connection and reports the size, warning above 5 MiB. It also builds both starters in a temporary folder to check On, Hidden and Off, an update with two tabs open, and Saved progress after the update. Linux runners may need `npx playwright install --with-deps --only-shell chromium`.
+GitHub Actions runs `npm run check` on pushes and pull requests. It doesn't deploy. Dependabot proposes tooling updates separately. Linux runners may need `npx playwright install --with-deps --only-shell chromium`.
+
+On an existing build, `npm run check:layout` resizes the Hub, menus and a play screen in every published Game across phone, tablet and desktop sizes. It checks for scrolling menus and controls that are too small, covered or outside the safe area, including after rotation.
+
+`npm run check:offline` compares the installed cache to the published files, opens the Hub and each published Game without a connection via local Wrangler and reports the size, warning above 5 MiB. It also builds both starters in a temporary folder to check On, Hidden and Off, an update with two tabs open, and Saved progress after the update.
 
 On a phone, hold the gear for three seconds. Check **Ready offline** before disconnecting. The Grown-up Corner also shows the build ID (Git revision, or set `VITE_BUILD_ID` when building without Git) and any saving problem. After a failed write, free up space and use **Try saving again** before closing the Game.
 
